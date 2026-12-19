@@ -4,6 +4,7 @@ namespace h4kuna\Fio\Utils;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use h4kuna\Fio\Exceptions\InvalidState;
 use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use Nette\Utils\DateTime;
@@ -55,6 +56,11 @@ final class Fio
 	public static function toDate(string $value): DateTimeImmutable
 	{
 		$date = DateTimeImmutable::createFromFormat('!Y-m-dO', $value);
+
+		if ($date === false) {
+			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('Europe/Prague'));
+		}
+
 		assert($date instanceof DateTimeImmutable);
 
 		return $date;
