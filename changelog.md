@@ -1,5 +1,9 @@
 # Fio
 
+### v 3.1.3
+- fix `TypeError` if the response of the bank does not contain an account statement, `ServiceUnavailable` is thrown (#61)
+- `ServiceUnavailable` is thrown if the response to a payment is not a valid XML, it was `Exception`
+
 ### v 3.0
 - PHP 8.0+ let's use version 3.0+
 - PSR-7, PRS-17, PSR-18
