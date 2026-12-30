@@ -4,7 +4,7 @@ namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
 
-class Transaction
+final readonly class Transaction
 {
 
 	#[Column(id: 0)]

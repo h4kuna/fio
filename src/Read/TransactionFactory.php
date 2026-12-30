@@ -52,7 +52,7 @@ class TransactionFactory
 			if (method_exists($transaction, $method)) {
 				$transaction->$method($value);
 			} elseif (property_exists($transaction, $propertyName)) {
-				$transaction->$propertyName = $this->castValue($value, $type);
+				$property->setValue($transaction, $this->castValue($value, $type)); // it can initialize a readonly property
 			} else {
 				throw InvalidArgumentException::forMissingProperty($propertyName, $method);
 			}

@@ -16,6 +16,9 @@ parameters:
 			- h4kuna\Fio\Exception\RuntimeException
 			- Psr\Http\Client\ClientExceptionInterface
 	ignoreErrors:
+		- # values are set by TransactionFactory via reflection
+			identifier: property.uninitializedReadonly
+			path: src/Read/Transaction.php
 		- # @throws is not needed in tests
 			identifier: missingType.checkedException
 			path: tests/*
