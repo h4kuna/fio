@@ -8,6 +8,7 @@ use h4kuna\Fio\Exceptions\InvalidArgument;
 use h4kuna\Fio\Utils\Fio;
 use Iterator;
 use Nette\Utils\Strings;
+use Override;
 use function array_key_exists;
 use function key;
 use function method_exists;
@@ -128,6 +129,7 @@ abstract class Property implements Iterator
 	 * ITERATOR INTERFACE ******************************************************
 	 * *************************************************************************
 	 */
+	#[Override]
 	public function current(): mixed
 	{
 		$property = $this->key();
@@ -139,22 +141,26 @@ abstract class Property implements Iterator
 		return $this->$property;
 	}
 
+	#[Override]
 	public function key(): string
 	{
 		return (string) key(self::$iterator[$this::class]);
 	}
 
+	#[Override]
 	public function next(): void
 	{
 		next(self::$iterator[$this::class]);
 	}
 
+	#[Override]
 	public function rewind(): void
 	{
 		$this->getProperties();
 		reset(self::$iterator[$this::class]);
 	}
 
+	#[Override]
 	public function valid(): bool
 	{
 		return array_key_exists($this->key(), self::$iterator[$this::class]);

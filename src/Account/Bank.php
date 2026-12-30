@@ -4,6 +4,7 @@ namespace h4kuna\Fio\Account;
 
 use h4kuna\Fio\Exceptions\InvalidArgument;
 use Nette\Utils\Strings;
+use Override;
 use function strlen;
 use function substr;
 
@@ -38,6 +39,7 @@ class Bank
 		return $this->getAccount() . $this->bankCode();
 	}
 
+	#[Override]
 	public function __toString(): string
 	{
 		return $this->getAccount();

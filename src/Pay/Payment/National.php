@@ -3,17 +3,18 @@
 namespace h4kuna\Fio\Pay\Payment;
 
 use h4kuna\Fio\Exceptions\InvalidArgument;
+use Override;
 
 class National extends Property
 {
 
 	use Symbols;
 
-	public const PAYMENT_STANDARD = 431_001;
-	public const PAYMENT_PRIORITY = 431_005;
-	public const PAYMENT_COLLECTION = 431_022;
+	public const int PAYMENT_STANDARD = 431_001;
+	public const int PAYMENT_PRIORITY = 431_005;
+	public const int PAYMENT_COLLECTION = 431_022;
 
-	private const TYPES_PAYMENT = [self::PAYMENT_STANDARD, self::PAYMENT_PRIORITY, self::PAYMENT_COLLECTION];
+	private const array TYPES_PAYMENT = [self::PAYMENT_STANDARD, self::PAYMENT_PRIORITY, self::PAYMENT_COLLECTION];
 
 	protected string $bankCode = '';
 
@@ -36,6 +37,7 @@ class National extends Property
 		return $this;
 	}
 
+	#[Override]
 	public function setAccountTo(string $accountTo): static
 	{
 		$this->accountTo = $accountTo;
@@ -50,7 +52,10 @@ class National extends Property
 		return $this;
 	}
 
-	/** @return array<string, bool> */
+	/**
+	 * @return array<string, bool>
+	 */
+	#[Override]
 	public function getExpectedProperty(): array
 	{
 		return [
@@ -71,6 +76,7 @@ class National extends Property
 		];
 	}
 
+	#[Override]
 	public function getStartXmlElement(): string
 	{
 		return 'DomesticTransaction';

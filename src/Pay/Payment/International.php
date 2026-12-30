@@ -3,15 +3,16 @@
 namespace h4kuna\Fio\Pay\Payment;
 
 use h4kuna\Fio\Exceptions\InvalidArgument;
+use Override;
 
 class International extends Foreign
 {
 
-	public const CHARGES_OUR = 470_501;
-	public const CHARGES_BEN = 470_502;
-	public const CHARGES_SHA = 470_503;
+	public const int CHARGES_OUR = 470_501;
+	public const int CHARGES_BEN = 470_502;
+	public const int CHARGES_SHA = 470_503;
 
-	private const TYPES_CHARGES = [self::CHARGES_BEN, self::CHARGES_OUR, self::CHARGES_SHA];
+	private const array TYPES_CHARGES = [self::CHARGES_BEN, self::CHARGES_OUR, self::CHARGES_SHA];
 
 	protected string $remittanceInfo4 = '';
 
@@ -44,7 +45,10 @@ class International extends Foreign
 		return $this;
 	}
 
-	/** @return array<string, bool> */
+	/**
+	 * @return array<string, bool>
+	 */
+	#[Override]
 	public function getExpectedProperty(): array
 	{
 		return [
@@ -68,6 +72,7 @@ class International extends Foreign
 		];
 	}
 
+	#[Override]
 	public function getStartXmlElement(): string
 	{
 		return 'ForeignTransaction';

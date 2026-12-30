@@ -4,16 +4,17 @@ namespace h4kuna\Fio\Pay\Payment;
 
 use h4kuna\Fio\Account\FioAccount;
 use h4kuna\Fio\Exceptions\InvalidArgument;
+use Override;
 use function strlen;
 use function strtoupper;
 
 abstract class Foreign extends Property
 {
 
-	public const PAYMENT_STANDARD = 431_008;
-	public const PAYMENT_PRIORITY = 431_009;
+	public const int PAYMENT_STANDARD = 431_008;
+	public const int PAYMENT_PRIORITY = 431_009;
 
-	private const TYPES_PAYMENT = [self::PAYMENT_STANDARD, self::PAYMENT_PRIORITY];
+	private const array TYPES_PAYMENT = [self::PAYMENT_STANDARD, self::PAYMENT_PRIORITY];
 
 	protected string $bic = '';
 
@@ -43,6 +44,7 @@ abstract class Foreign extends Property
 	/**
 	 * @param string $accountTo ISO 13616
 	 */
+	#[Override]
 	public function setAccountTo(string $accountTo): static
 	{
 		$this->accountTo = InvalidArgument::check($accountTo, 34);

@@ -2,12 +2,17 @@
 
 namespace h4kuna\Fio\Pay\Payment;
 
+use Override;
+
 class Euro extends Foreign
 {
 
 	use Symbols;
 
-	/** @return array<string, bool> */
+	/**
+	 * @return array<string, bool>
+	 */
+	#[Override]
 	public function getExpectedProperty(): array
 	{
 		return [
@@ -33,6 +38,7 @@ class Euro extends Foreign
 		];
 	}
 
+	#[Override]
 	public function getStartXmlElement(): string
 	{
 		return 'T2Transaction';

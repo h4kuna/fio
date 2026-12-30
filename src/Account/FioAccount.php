@@ -2,6 +2,8 @@
 
 namespace h4kuna\Fio\Account;
 
+use Override;
+use SensitiveParameter;
 use Stringable;
 
 class FioAccount implements Stringable
@@ -12,6 +14,7 @@ class FioAccount implements Stringable
 
 	public function __construct(
 		string $account,
+		#[SensitiveParameter]
 		private string $token,
 	)
 	{
@@ -33,6 +36,7 @@ class FioAccount implements Stringable
 		return $this->token;
 	}
 
+	#[Override]
 	public function __toString(): string
 	{
 		return $this->getAccount();
