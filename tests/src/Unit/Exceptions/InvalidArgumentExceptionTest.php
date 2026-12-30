@@ -3,58 +3,56 @@
 namespace h4kuna\Fio\Tests\Unit\Exceptions;
 
 use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Tests\Fixtures\TestCase;
-use Tester\Assert;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\TestCase;
 
-require __DIR__ . '/../../bootstrap.php';
-
-/**
- * @testCase
- */
-class InvalidArgumentExceptionTest extends TestCase
+final class InvalidArgumentExceptionTest extends TestCase
 {
 
 	public function testCheck(): void
 	{
-		Assert::same('Č', InvalidArgument::check('Č', 1));
+		self::assertSame('Č', InvalidArgument::check('Č', 1));
 	}
 
 	public function testCheckThrow(): void
 	{
-		Assert::exception(static fn () => InvalidArgument::check('Če', 1), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		InvalidArgument::check('Če', 1);
 	}
 
+	#[DoesNotPerformAssertions]
 	public function testCheckRange(): void
 	{
 		InvalidArgument::checkRange(10, 99);
-		Assert::true(true);
 	}
 
 	public function testCheckRangeThrow(): void
 	{
-		Assert::exception(static fn () => InvalidArgument::checkRange(10, 1), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		InvalidArgument::checkRange(10, 1);
 	}
 
+	#[DoesNotPerformAssertions]
 	public function testCheckIsInList(): void
 	{
-		Assert::same('foo', InvalidArgument::checkIsInList('foo', ['foo']));
+		InvalidArgument::checkIsInList('foo', ['foo']);
 	}
 
 	public function testCheckIsInListThrow(): void
 	{
-		Assert::exception(static fn () => InvalidArgument::checkIsInList('bar', ['foo']), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		InvalidArgument::checkIsInList('bar', ['foo']);
 	}
 
 	public function testCheckLength(): void
 	{
-		Assert::same('foo', InvalidArgument::checkLength('foo', 3));
+		self::assertSame('foo', InvalidArgument::checkLength('foo', 3));
 	}
 
 	public function testCheckLengthThrow(): void
 	{
-		Assert::exception(static fn () => InvalidArgument::checkLength('bar', 4), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		InvalidArgument::checkLength('bar', 4);
 	}
 
 }
-
-(new InvalidArgumentExceptionTest())->run();

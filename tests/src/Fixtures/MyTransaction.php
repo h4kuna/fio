@@ -22,7 +22,9 @@ final class MyTransaction
 	public stdClass $original;
 
 
-	/** custom method */
+	/**
+	 * custom method
+	 */
 	public function setBankCode(?string $value): void
 	{
 		$this->bankCode = str_pad((string) $value, 4, '0', STR_PAD_LEFT);

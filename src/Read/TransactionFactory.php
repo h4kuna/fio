@@ -4,6 +4,7 @@ namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
 use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use h4kuna\Fio\Utils\Fio;
 use ReflectionAttribute;
 use ReflectionClass;
@@ -29,6 +30,9 @@ class TransactionFactory
 	private array $mapping = [];
 
 
+	/**
+	 * @throws ServiceUnavailable
+	 */
 	public function create(stdClass $source): object
 	{
 		$transaction = $this->createTransaction();
@@ -56,7 +60,7 @@ class TransactionFactory
 			}
 		}
 
-		return $this->backCompatibility($transaction);
+		return $transaction;
 	}
 
 	protected function createTransaction(): object
@@ -108,6 +112,8 @@ class TransactionFactory
 
 	/**
 	 * @param scalar|null $value
+	 *
+	 * @throws ServiceUnavailable
 	 */
 	private function castValue(
 		$value,
@@ -133,6 +139,8 @@ class TransactionFactory
 
 	/**
 	 * @param scalar|null $value
+	 *
+	 * @throws ServiceUnavailable
 	 */
 	protected function customFormat(
 		$value,
@@ -140,21 +148,6 @@ class TransactionFactory
 	): mixed
 	{
 		throw new InvalidArgument(sprintf('Values "%s" does not have support type "%s".', strval($value), $type->getName()));
-	}
-
-	/**
-	 * @param T $transaction
-	 * @return T
-	 *
-	 * @template T of object
-	 */
-	protected function backCompatibility(object $transaction): object
-	{
-		if ($transaction instanceof Transaction) {
-			$transaction->volume = $transaction->amount; // @phpstan-ignore property.deprecated (kept for backward compatibility)
-		}
-
-		return $transaction;
 	}
 
 }

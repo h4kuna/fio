@@ -5,17 +5,13 @@ namespace h4kuna\Fio\Tests\Unit\Pay\Payment;
 use h4kuna\Fio\FioPay;
 use h4kuna\Fio\Pay\Payment\Euro;
 use h4kuna\Fio\Pay\XMLFile;
-use h4kuna\Fio\Tests\Fixtures\FioFactory;
-use h4kuna\Fio\Tests\Fixtures\TestCase;
-use Tester\Assert;
-use function h4kuna\Fio\Tests\loadResult;
+use h4kuna\Fio\Tests\Fixtures\Data;
+use h4kuna\Fio\Tests\Fixtures\Factory;
+use h4kuna\Fio\Tests\Fixtures\HttpClient;
+use Override;
+use PHPUnit\Framework\TestCase;
 
-require __DIR__ . '/../../../bootstrap.php';
-
-/**
- * @testCase
- */
-class EuroTest extends TestCase
+final class EuroTest extends TestCase
 {
 
 	private FioPay $fioPay;
@@ -28,7 +24,7 @@ class EuroTest extends TestCase
 		$pay = $this->fioPay->createEuro(500, 'AT611904300234573201', 'Milan', 'LAVBDD33XXX');
 		$pay->setDate('2015-01-23');
 		$xml = $this->xmlFile->setData($pay)->getXml();
-		Assert::equal(loadResult('payment/euro-minimum.xml'), $xml);
+		self::assertEquals(Data::load('payment/euro-minimum.xml'), $xml);
 	}
 
 	public function testMaximum(): void
@@ -49,16 +45,14 @@ class EuroTest extends TestCase
 			->setVariableSymbol('0123456789')
 			->setPaymentType(Euro::PAYMENT_PRIORITY);
 		$xml = $this->xmlFile->setData($pay)->getXml();
-		Assert::equal(loadResult('payment/euro-maximum.xml'), $xml);
+		self::assertEquals(Data::load('payment/euro-maximum.xml'), $xml);
 	}
 
+	#[Override]
 	protected function setUp(): void
 	{
-		$fioFactory = new FioFactory();
-		$this->fioPay = $fioFactory->createFioPay();
-		$this->xmlFile = $fioFactory->getXmlFile();
+		$this->fioPay = Factory::create(new HttpClient())->createFioPay();
+		$this->xmlFile = new XMLFile();
 	}
 
 }
-
-(new EuroTest())->run();

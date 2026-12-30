@@ -21,11 +21,6 @@ jobs:
 
       - run: composer install --no-progress --prefer-dist
       - run: composer tests
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: output
-          path: tests/**/output
 
   lowest_dependencies:
     name: Lowest Dependencies
@@ -48,10 +43,10 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: 8.3
-          coverage: none
+          coverage: pcov
 
       - run: composer install --no-progress --prefer-dist
-      - run: vendor/bin/tester -p phpdbg tests -s -C --coverage ./coverage.xml --coverage-src ./src
+      - run: vendor/bin/phpunit --coverage-clover coverage.xml
       - run: wget https://github.com/php-coveralls/php-coveralls/releases/download/v2.4.3/php-coveralls.phar
       - env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}

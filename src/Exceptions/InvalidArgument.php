@@ -3,6 +3,7 @@
 namespace h4kuna\Fio\Exceptions;
 
 use InvalidArgumentException;
+use Throwable;
 use function implode;
 use function in_array;
 use function intval;
@@ -12,6 +13,11 @@ use function strlen;
 
 final class InvalidArgument extends InvalidArgumentException
 {
+
+	public static function forDate(Throwable $previous): self
+	{
+		return new self($previous->getMessage(), 0, $previous);
+	}
 
 	public static function check(
 		string $text,

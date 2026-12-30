@@ -7,6 +7,7 @@ use Countable;
 use h4kuna\Fio\Exceptions\InvalidArgument;
 use h4kuna\Fio\Exceptions\InvalidState;
 use IteratorAggregate;
+use Override;
 use function count;
 use function reset;
 
@@ -22,6 +23,9 @@ class AccountCollection implements Countable, IteratorAggregate
 	private array $accounts = [];
 
 
+	/**
+	 * @throws InvalidState no account is defined
+	 */
 	public function account(string $alias = ''): FioAccount
 	{
 		if ($alias === '') {
@@ -39,10 +43,13 @@ class AccountCollection implements Countable, IteratorAggregate
 		throw new InvalidArgument('This account alias does not exists: ' . $alias);
 	}
 
+	/**
+	 * @throws InvalidState
+	 */
 	private function getDefault(): FioAccount
 	{
 		if ($this->accounts === []) {
-			throw new InvalidState('Missing account, let\'s fill in configuration.');
+			throw InvalidState::forMissingAccount();
 		}
 
 		return reset($this->accounts);
@@ -62,6 +69,7 @@ class AccountCollection implements Countable, IteratorAggregate
 		return $this;
 	}
 
+	#[Override]
 	public function count(): int
 	{
 		return count($this->accounts);
@@ -70,6 +78,7 @@ class AccountCollection implements Countable, IteratorAggregate
 	/**
 	 * @return ArrayIterator<string, FioAccount>
 	 */
+	#[Override]
 	public function getIterator(): ArrayIterator
 	{
 		return new ArrayIterator($this->accounts);

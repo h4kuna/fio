@@ -5,17 +5,10 @@ namespace h4kuna\Fio\Utils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exceptions\InvalidArgument;
 use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use Nette\Utils\DateTime;
-use Psr\Http\Message\ResponseInterface;
-use RuntimeException;
-use function assert;
-use const PHP_INT_SIZE;
-
-if (Fio::is32bitOS()) {
-	throw new InvalidState('This library does not support 32bit OS.');
-}
+use Throwable;
 
 /**
  * @see doc https://www.fio.cz/docs/cz/API_Bankovnictvi.pdf
@@ -24,8 +17,8 @@ if (Fio::is32bitOS()) {
 final class Fio
 {
 
-	/** @var string url Fio REST API */
-	public const REST_URL = 'https://fioapi.fio.cz/v1/rest/';
+	public const string REST_URL = 'https://fioapi.fio.cz/v1/rest/';
+
 
 	private function __construct()
 	{
@@ -36,39 +29,29 @@ final class Fio
 		string $format = 'Y-m-d',
 	): string
 	{
-		return DateTime::from($date)->format($format);
+		try {
+			return DateTime::from($date)->format($format);
+		} catch (Throwable $e) {
+			throw InvalidArgument::forDate($e);
+		}
 	}
 
 	/**
 	 * @throws ServiceUnavailable
 	 */
-	public static function getContents(ResponseInterface $response): string
-	{
-		$body = $response->getBody();
-
-		try {
-			return $body->getContents();
-		} catch (RuntimeException $e) {
-			throw new ServiceUnavailable($e->getMessage(), $e->getCode());
-		}
-	}
-
 	public static function toDate(string $value): DateTimeImmutable
 	{
 		$date = DateTimeImmutable::createFromFormat('!Y-m-dO', $value);
-
-		if ($date === false) {
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('Europe/Prague'));
+		if ($date !== false) {
+			return $date;
 		}
 
-		assert($date instanceof DateTimeImmutable);
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('Europe/Prague'));
+		if ($date === false) {
+			throw ServiceUnavailable::forInvalidDate($value);
+		}
 
 		return $date;
-	}
-
-	public static function is32bitOS(): bool
-	{
-		return PHP_INT_SIZE === 4;
 	}
 
 }

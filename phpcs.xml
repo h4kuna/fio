@@ -13,41 +13,8 @@
 	<rule ref="ShipMonkCodingStandard">
 		<!-- tabs instead of spaces -->
 		<exclude name="Generic.WhiteSpace.DisallowTabIndent"/>
-		<!-- allow PHPUnit annotations -->
-		<exclude name="SlevomatCodingStandard.Commenting.ForbiddenAnnotations"/>
-	</rule>
-
-	<!-- ForbiddenAnnotations without PHPUnit annotations -->
-	<rule ref="SlevomatCodingStandard.Commenting.ForbiddenAnnotations">
-		<properties>
-			<property name="forbiddenAnnotations" type="array">
-				<element value="@author"/>
-				<element value="@copyright"/>
-				<element value="@internal-allowed-path"/>
-				<element value="@internal-allowed-scope"/>
-				<element value="@license"/>
-				<element value="@link"/>
-				<element value="@package"/>
-				<element value="@phpstan-extends"/>
-				<element value="@phpstan-implements"/>
-				<element value="@phpstan-param"/>
-				<element value="@phpstan-return"/>
-				<element value="@phpstan-template"/>
-				<element value="@phpstan-var"/>
-				<element value="@psalm-param"/>
-				<element value="@psalm-return"/>
-				<element value="@psalm-template"/>
-				<element value="@psalm-type"/>
-				<element value="@psalm-var"/>
-				<element value="@since"/>
-				<element value="@version"/>
-			</property>
-		</properties>
-	</rule>
-
-	<!-- helper function for tests -->
-	<rule ref="Squiz.Functions.GlobalFunction">
-		<exclude-pattern>tests/src/bootstrap.php</exclude-pattern>
+		<!-- constants in PascalCase -->
+		<exclude name="Generic.NamingConventions.UpperCaseConstantName"/>
 	</rule>
 
 	<!-- tabs instead of spaces -->

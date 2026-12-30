@@ -15,6 +15,9 @@ class XMLFile
 	private ?XMLWriter $xml = null;
 
 
+	/**
+	 * @throws InvalidState
+	 */
 	public function setData(Property $data): self
 	{
 		if ($this->isReady() === false) {
@@ -24,10 +27,13 @@ class XMLFile
 		return $this->setBody($data);
 	}
 
+	/**
+	 * @throws InvalidState
+	 */
 	public function getXml(): string
 	{
 		if ($this->isReady() === false) {
-			throw new InvalidState('You can read only onetime.');
+			throw InvalidState::forEmptyXml();
 		}
 
 		return $this->endDocument();
@@ -49,10 +55,13 @@ class XMLFile
 		$this->xml->startElement('Orders');
 	}
 
+	/**
+	 * @throws InvalidState
+	 */
 	private function setBody(Property $data): self
 	{
 		if ($this->xml === null) {
-			throw self::exceptionFirstCallSetData();
+			throw InvalidState::forEmptyXml();
 		}
 		$elements = $data->getExpectedProperty();
 		$this->xml->startElement($data->getStartXmlElement());
@@ -74,21 +83,19 @@ class XMLFile
 		return $this;
 	}
 
+	/**
+	 * @throws InvalidState
+	 */
 	private function endDocument(): string
 	{
 		if ($this->xml === null) {
-			throw self::exceptionFirstCallSetData();
+			throw InvalidState::forEmptyXml();
 		}
 		$this->xml->endDocument();
 		$xml = $this->xml->outputMemory();
 		$this->xml = null;
 
 		return $xml;
-	}
-
-	private static function exceptionFirstCallSetData(): InvalidState
-	{
-		return new InvalidState('First you must call setData().');
 	}
 
 }

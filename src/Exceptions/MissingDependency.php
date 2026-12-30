@@ -3,26 +3,28 @@
 namespace h4kuna\Fio\Exceptions;
 
 use GuzzleHttp\Client;
-use Psr\Http\Client\ClientInterface;
 use RuntimeException;
 use function class_exists;
-use function is_a;
 
 final class MissingDependency extends RuntimeException
 {
 
+	private function __construct(string $message)
+	{
+		parent::__construct($message);
+	}
+
+	/**
+	 * @throws self
+	 */
 	public static function checkGuzzlehttp(): void
 	{
 		if (class_exists(Client::class) === false) {
-			throw self::create(Client::class, 'guzzlehttp/guzzle');
-		}
-
-		if (is_a(Client::class, ClientInterface::class, true) === false) { // @phpstan-ignore-line
-			throw new self('Supported only guzzlehttp/guzzle 7.0+.');
+			throw self::forClass(Client::class, 'guzzlehttp/guzzle');
 		}
 	}
 
-	private static function create(
+	private static function forClass(
 		string $class,
 		string $package,
 	): self

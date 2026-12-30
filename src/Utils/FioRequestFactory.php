@@ -4,10 +4,12 @@ namespace h4kuna\Fio\Utils;
 
 use GuzzleHttp\Psr7\MultipartStream;
 use GuzzleHttp\Psr7\Utils;
+use h4kuna\Fio\Exceptions\InvalidState;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
+use RuntimeException;
 use function basename;
 use function fseek;
 use function fwrite;
@@ -31,6 +33,8 @@ class FioRequestFactory
 	/**
 	 * @param array{token: string, type: string, lng?: string} $params
 	 * @param string $content string is filepath or content
+	 *
+	 * @throws InvalidState
 	 */
 	public function post(
 		string $uri,
@@ -40,17 +44,21 @@ class FioRequestFactory
 	{
 		$request = $this->requestFactory->createRequest('POST', $uri);
 
-		if (is_file($content)) {
-			$filename = basename($content);
-			$stream = $this->streamFactory->createStreamFromFile($content);
-		} else {
-			$filename = 'h4kuna.memory.xml';
-			$stream = $this->streamFactory->createStreamFromResource(
-				$this->createTempFile($content),
-			);
-		}
+		try {
+			if (is_file($content)) {
+				$filename = basename($content);
+				$stream = $this->streamFactory->createStreamFromFile($content);
+			} else {
+				$filename = 'h4kuna.memory.xml';
+				$stream = $this->streamFactory->createStreamFromResource(
+					$this->createTempFile($content),
+				);
+			}
 
-		$multipart = $this->createMultiPart($filename, $stream, $params);
+			$multipart = $this->createMultiPart($filename, $stream, $params);
+		} catch (RuntimeException $e) {
+			throw InvalidState::fromException($e);
+		}
 
 		return $request->withHeader('Content-Type', 'multipart/form-data; boundary=' . $multipart->getBoundary())
 			->withBody($multipart);
@@ -81,6 +89,8 @@ class FioRequestFactory
 
 	/**
 	 * @return resource
+	 *
+	 * @throws RuntimeException
 	 */
 	protected function createTempFile(string $content)
 	{

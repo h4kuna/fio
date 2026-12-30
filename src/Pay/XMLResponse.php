@@ -3,12 +3,11 @@
 namespace h4kuna\Fio\Pay;
 
 use h4kuna\Fio\Exceptions\ServiceUnavailable;
-use Nette\Utils\Strings;
+use Override;
 use SimpleXMLElement;
 use Throwable;
 use function libxml_clear_errors;
 use function libxml_use_internal_errors;
-use function sprintf;
 
 class XMLResponse implements Response
 {
@@ -25,13 +24,14 @@ class XMLResponse implements Response
 		try {
 			$this->xml = new SimpleXMLElement($xml);
 		} catch (Throwable $e) {
-			throw new ServiceUnavailable(sprintf('Response is not valid XML: %s', Strings::truncate($xml, 250)), 0, $e);
+			throw ServiceUnavailable::forInvalidXml($xml, $e);
 		} finally {
 			libxml_clear_errors();
 			libxml_use_internal_errors($useErrors);
 		}
 	}
 
+	#[Override]
 	public function isOk(): bool
 	{
 		return $this->status() === 'ok' && $this->code() === 0;
@@ -46,6 +46,7 @@ class XMLResponse implements Response
 		return $this->xml;
 	}
 
+	#[Override]
 	public function code(): int
 	{
 		return (int) $this->getValue('result/errorCode');
@@ -56,6 +57,7 @@ class XMLResponse implements Response
 		return $this->getValue('result/idInstruction');
 	}
 
+	#[Override]
 	public function status(): string
 	{
 		return $this->getValue('result/status');
@@ -64,6 +66,7 @@ class XMLResponse implements Response
 	/**
 	 * @return array<int, string>
 	 */
+	#[Override]
 	public function errorMessages(): array
 	{
 		$errorMessages = [];
@@ -97,6 +100,7 @@ class XMLResponse implements Response
 		$this->getXml()->saveXML($fileName);
 	}
 
+	#[Override]
 	public function __toString(): string
 	{
 		return (string) $this->xml->asXML();

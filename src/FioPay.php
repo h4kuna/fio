@@ -5,13 +5,15 @@ namespace h4kuna\Fio;
 use h4kuna\Fio\Account\Bank;
 use h4kuna\Fio\Account\FioAccount;
 use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exceptions\QueueLimit;
+use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use h4kuna\Fio\Pay\Payment\Euro;
 use h4kuna\Fio\Pay\Payment\International;
 use h4kuna\Fio\Pay\Payment\National;
 use h4kuna\Fio\Pay\Payment\Property;
 use h4kuna\Fio\Pay\Response;
 use h4kuna\Fio\Pay\XMLFile;
-use h4kuna\Fio\Utils\Queue;
 use function pathinfo;
 use function str_starts_with;
 use function strtolower;
@@ -20,10 +22,10 @@ use const PATHINFO_EXTENSION;
 class FioPay
 {
 
-	private const LANGUAGES = ['en', 'cs', 'sk'];
+	private const array LANGUAGES = ['en', 'cs', 'sk'];
 
-	private const XML = 'xml';
-	private const EXTENSIONS = [self::XML, 'abo'];
+	private const string XML = 'xml';
+	private const array EXTENSIONS = [self::XML, 'abo'];
 
 	private string $language = 'cs';
 
@@ -34,7 +36,7 @@ class FioPay
 
 
 	public function __construct(
-		private Queue $queue,
+		private ApiClient $apiClient,
 		private FioAccount $account,
 		private XMLFile $xmlFile,
 	)
@@ -110,6 +112,9 @@ class FioPay
 		return $payment;
 	}
 
+	/**
+	 * @throws InvalidState no payment is defined
+	 */
 	public function getXml(): string
 	{
 		foreach ($this->payments as $property) {
@@ -129,6 +134,10 @@ class FioPay
 
 	/**
 	 * @param ?string $filename string is filepath or xml content
+	 *
+	 * @throws InvalidState
+	 * @throws QueueLimit
+	 * @throws ServiceUnavailable
 	 */
 	public function send(?string $filename = null): Response
 	{
@@ -142,14 +151,7 @@ class FioPay
 			throw new InvalidArgument('Is supported only filepath or file content. Or missing payments.');
 		}
 
-		$token = $this->getAccount()->getToken();
-		$post = [
-			'type' => $extension,
-			'token' => $token,
-			'lng' => $this->language,
-		];
-
-		return $this->queue->import($post, $content);
+		return $this->apiClient->import($this->account->getToken(), $extension, $this->language, $content);
 	}
 
 	/**

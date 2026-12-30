@@ -7,30 +7,24 @@ use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Account\FioAccount;
 use h4kuna\Fio\Exceptions\InvalidArgument;
 use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Tests\Fixtures\TestCase;
-use Tester\Assert;
+use PHPUnit\Framework\TestCase;
 use function count;
 use function iterator_to_array;
 
-require __DIR__ . '/../../bootstrap.php';
-
-/**
- * @testCase
- */
-class AccountCollectionTest extends TestCase
+final class AccountCollectionTest extends TestCase
 {
 
 	public function testAddAccount(): void
 	{
 		$account1 = new FioAccount('323536', 'foo');
-		Assert::equal('', $account1->getBankCode());
+		self::assertEquals('', $account1->getBankCode());
 		$account2 = new FioAccount('978654', 'bar');
 		$accounts = new AccountCollection();
 		$accounts->addAccount('foo', $account1);
 		$accounts->addAccount('bar', $account2);
 
-		Assert::same($accounts->account('foo'), $account1);
-		Assert::same($accounts->account('bar'), $account2);
+		self::assertSame($accounts->account('foo'), $account1);
+		self::assertSame($accounts->account('bar'), $account2);
 	}
 
 	public function testInvalidAlias(): void
@@ -38,7 +32,8 @@ class AccountCollectionTest extends TestCase
 		$account1 = new FioAccount('323536', 'foo');
 		$accounts = new AccountCollection();
 		$accounts->addAccount('foo', $account1);
-		Assert::exception(static fn () => $accounts->account('bar'), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		$accounts->account('bar');
 	}
 
 	public function testCount(): void
@@ -46,11 +41,11 @@ class AccountCollectionTest extends TestCase
 		$account1 = new FioAccount('323536', 'foo');
 		$account2 = new FioAccount('978654', 'bar');
 		$accounts = new AccountCollection();
-		Assert::equal(0, $accounts->count());
+		self::assertEquals(0, $accounts->count());
 
 		$accounts->addAccount('foo', $account1);
 		$accounts->addAccount('bar', $account2);
-		Assert::same(count($accounts), 2);
+		self::assertSame(count($accounts), 2);
 	}
 
 	public function testIteration(): void
@@ -61,7 +56,7 @@ class AccountCollectionTest extends TestCase
 		$accounts->addAccount('foo', $account1);
 		$accounts->addAccount('bar', $account2);
 
-		Assert::same(iterator_to_array($accounts), [
+		self::assertSame(iterator_to_array($accounts), [
 			'foo' => $account1,
 			'bar' => $account2,
 		]);
@@ -69,7 +64,8 @@ class AccountCollectionTest extends TestCase
 
 	public function testEmpty(): void
 	{
-		Assert::exception(static fn () => (new AccountCollection())->account(), InvalidState::class);
+		$this->expectException(InvalidState::class);
+		(new AccountCollection())->account();
 	}
 
 	public function testDuplicity(): void
@@ -78,31 +74,30 @@ class AccountCollectionTest extends TestCase
 		$account2 = new FioAccount('978654', 'bar');
 		$accounts = new AccountCollection();
 		$accounts->addAccount('foo', $account1);
-		Assert::exception(static fn () => $accounts->addAccount('foo', $account2), InvalidArgument::class);
+		$this->expectException(InvalidArgument::class);
+		$accounts->addAccount('foo', $account2);
 	}
 
 	public function testAccountCollectionFactoryThrowAccount(): void
 	{
-		Assert::throws(static function (): void {
-			/** @phpstan-ignore-next-line */
-			AccountCollectionFactory::create([
-				'foo' => [
-					'token' => 'bar',
-				],
-			]);
-		}, InvalidArgument::class, 'Key "account" is required for alias "foo".');
+		$this->expectExceptionObject(new InvalidArgument('Key "account" is required for alias "foo".'));
+		/** @phpstan-ignore-next-line */
+		AccountCollectionFactory::create([
+			'foo' => [
+				'token' => 'bar',
+			],
+		]);
 	}
 
 	public function testAccountCollectionFactoryThrowToken(): void
 	{
-		Assert::throws(static function (): void {
-			/** @phpstan-ignore-next-line */
-			AccountCollectionFactory::create([
-				'foo' => [
-					'account' => 'bar',
-				],
-			]);
-		}, InvalidArgument::class, 'Key "token" is required for alias "foo".');
+		$this->expectExceptionObject(new InvalidArgument('Key "token" is required for alias "foo".'));
+		/** @phpstan-ignore-next-line */
+		AccountCollectionFactory::create([
+			'foo' => [
+				'account' => 'bar',
+			],
+		]);
 	}
 
 	public function testKeysLikeNumber(): void
@@ -118,10 +113,8 @@ class AccountCollectionTest extends TestCase
 			],
 		]);
 
-		Assert::same('bar', $collections->account('1')->getToken());
-		Assert::same('foo', $collections->account('2')->getToken());
+		self::assertSame('bar', $collections->account('1')->getToken());
+		self::assertSame('foo', $collections->account('2')->getToken());
 	}
 
 }
-
-(new AccountCollectionTest())->run();

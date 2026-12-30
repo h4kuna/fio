@@ -2,6 +2,8 @@
 
 namespace h4kuna\Fio\Pay;
 
+use Override;
+
 interface Response
 {
 
@@ -16,6 +18,7 @@ interface Response
 	 */
 	public function errorMessages(): array;
 
+	#[Override]
 	public function __toString(): string;
 
 }

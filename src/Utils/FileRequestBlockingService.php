@@ -4,9 +4,11 @@ namespace h4kuna\Fio\Utils;
 
 use Closure;
 use h4kuna\Dir\Dir;
+use h4kuna\Dir\Exceptions\IOException;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
 use h4kuna\Fio\Exceptions\InvalidState;
 use Nette\SafeStream\Wrapper;
+use Override;
 use Psr\Http\Message\ResponseInterface;
 use function fclose;
 use function fgets;
@@ -14,20 +16,14 @@ use function fopen;
 use function fputs;
 use function fseek;
 use function ftruncate;
+use function hash;
 use function is_file;
-use function md5;
 use function sleep;
-use function substr;
 use function time;
 use function touch;
 
 final class FileRequestBlockingService implements RequestBlockingServiceContract
 {
-
-	/**
-	 * @var array<string, string>
-	 */
-	private static array $tokens = [];
 
 	/**
 	 * @param int $waitTime - seconds
@@ -39,6 +35,7 @@ final class FileRequestBlockingService implements RequestBlockingServiceContract
 	{
 	}
 
+	#[Override]
 	public function synchronize(
 		string $token,
 		Closure $callback,
@@ -65,6 +62,8 @@ final class FileRequestBlockingService implements RequestBlockingServiceContract
 
 	/**
 	 * @return resource
+	 *
+	 * @throws InvalidState
 	 */
 	private static function createFileResource(string $filePath)
 	{
@@ -73,20 +72,22 @@ final class FileRequestBlockingService implements RequestBlockingServiceContract
 		}
 		$file = fopen(self::safeProtocol($filePath), 'r+');
 		if ($file === false) {
-			throw new InvalidState('Open file is failed ' . $filePath);
+			throw InvalidState::forLockFile($filePath);
 		}
 
 		return $file;
 	}
 
+	/**
+	 * @throws InvalidState
+	 */
 	private function loadFileName(string $token): string
 	{
-		$key = substr($token, 10, -10);
-		if (!isset(self::$tokens[$key])) {
-			self::$tokens[$key] = $this->tempDir->filename(md5($key));
+		try {
+			return $this->tempDir->filename(hash('sha256', $token));
+		} catch (IOException $e) {
+			throw InvalidState::fromException($e);
 		}
-
-		return self::$tokens[$key];
 	}
 
 	private static function safeProtocol(string $filename): string

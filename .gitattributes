@@ -2,8 +2,11 @@
 .gitignore export-ignore
 .github export-ignore
 changelog.md export-ignore
+docs export-ignore
+phpcs.xml export-ignore
 phpstan.neon export-ignore
+phpunit.xml export-ignore
 tests export-ignore
+var export-ignore
 *.sh eol=lf
 LICENSE export-ignore
-/tests/**/output
