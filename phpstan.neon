@@ -17,6 +17,9 @@ parameters:
 			identifier: missingType.checkedException
 			path: tests/*
 			reportUnmatched: false
+		- # exceptions of the container compilation, they are for the developer
+			identifier: missingType.checkedException
+			path: src/Nette/DI/*
 
 includes:
 	- vendor/phpstan/phpstan-deprecation-rules/rules.neon
