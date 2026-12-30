@@ -35,11 +35,6 @@ class TransactionFactory
 	{
 		$transaction = $this->createTransaction();
 
-		// keep original data
-		if (property_exists($transaction, 'original')) {
-			$transaction->original = $source;
-		}
-
 		$map = $this->mapping[$transaction::class] ??= self::createMapping($transaction::class);
 
 		foreach ($map as $column => $property) {

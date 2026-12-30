@@ -10,6 +10,7 @@ The library has a new internal structure: [ApiClient](src/ApiClient.php) with on
 - **BC break:** `TransactionList::getInfo()` returns [Info](src/Read/Info.php) instead of `stdClass`, the names of the properties are the same, `openingBalance` and `closingBalance` are always `float`
 - **BC break:** removed deprecated `Transaction::$volume`, use `$amount`
 - **BC break:** `Transaction` is final and readonly, if you extend it or change its values, use your [own transaction class](README.md#own-transaction-class)
+- **BC break:** the property `$original` of your own transaction class is not filled, override `TransactionFactory::create()` and set `$source` there
 - **BC break:** `TransactionList` serialized by v3 can not be unserialized, `InvalidStateException` is thrown
 - **BC break:** `FioRead::setLastId()` and `FioRead::setLastDate()` do not return the response
 - `ServiceUnavailableException` is thrown for every unexpected response, also for HTTP status 3xx and 4xx, the message contains the beginning of the response

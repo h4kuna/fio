@@ -3,7 +3,6 @@
 namespace h4kuna\Fio\Tests\Fixtures;
 
 use h4kuna\Fio\Read\Column;
-use stdClass;
 use function str_pad;
 use const STR_PAD_LEFT;
 
@@ -18,8 +17,6 @@ final class MyTransaction
 
 	#[Column(id: 3)]
 	public string $bankCode;
-
-	public stdClass $original;
 
 
 	/**

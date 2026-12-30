@@ -105,9 +105,6 @@ final class TransactionList implements Countable, IteratorAggregate
 		$transactions = [];
 		foreach ($this as $k => $transaction) {
 			assert(is_int($k) && is_object($transaction));
-			if (isset($transaction->original)) {
-				$transaction->original = null;
-			}
 			$transactions[$k] = $transaction;
 		}
 
