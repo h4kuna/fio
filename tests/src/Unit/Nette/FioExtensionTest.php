@@ -3,7 +3,7 @@
 namespace h4kuna\Fio\Tests\Unit\Nette;
 
 use GuzzleHttp\Psr7\Response;
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exceptions\LogicException;
 use h4kuna\Fio\Nette\DI\FioExtension;
 use h4kuna\Fio\Nette\FioFactory;
 use h4kuna\Fio\Tests\Fixtures\Data;
@@ -23,7 +23,7 @@ final class FioExtensionTest extends TestCase
 	{
 		$fioFactory = self::createContainer([], [])->getByType(FioFactory::class);
 
-		$this->expectException(InvalidState::class);
+		$this->expectException(LogicException::class);
 		$fioFactory->createFioRead();
 	}
 

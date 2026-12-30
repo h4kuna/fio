@@ -13,6 +13,8 @@ The library has a new internal structure: [ApiClient](src/ApiClient.php) with on
 - **BC break:** `FioRead::setLastId()` and `FioRead::setLastDate()` do not return the response
 - `ServiceUnavailable` is thrown for every unexpected response, also for HTTP status 3xx and 4xx, the message contains the beginning of the response
 - the built-in Guzzle client has a timeout: 5 seconds for the connection and 60 seconds for the whole request, your own client keeps its settings
+- **BC break:** `Exceptions\LogicException` is thrown for mistakes in the code or the configuration, it replaces `MissingDependency`, and `InvalidState` if no account or no payment is defined
+- all exceptions to catch have the parent `Exceptions\RuntimeException`
 - an invalid date in a parameter throws `InvalidArgument`
 - requests with different short tokens do not wait for each other
 

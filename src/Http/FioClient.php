@@ -160,7 +160,12 @@ final readonly class FioClient
 	private static function getContents(ResponseInterface $response): string
 	{
 		try {
-			return (string) $response->getBody();
+			$body = $response->getBody();
+			if ($body->isSeekable()) {
+				$body->rewind();
+			}
+
+			return $body->getContents();
 		} catch (RuntimeException $e) {
 			throw ServiceUnavailable::fromException($e);
 		}

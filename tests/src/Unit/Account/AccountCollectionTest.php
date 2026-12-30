@@ -6,7 +6,7 @@ use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Account\FioAccount;
 use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exceptions\LogicException;
 use PHPUnit\Framework\TestCase;
 use function count;
 use function iterator_to_array;
@@ -64,7 +64,7 @@ final class AccountCollectionTest extends TestCase
 
 	public function testEmpty(): void
 	{
-		$this->expectException(InvalidState::class);
+		$this->expectExceptionObject(new LogicException('Missing account, let\'s fill in configuration.'));
 		(new AccountCollection())->account();
 	}
 

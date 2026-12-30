@@ -9,7 +9,7 @@ use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\ApiClient;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\MissingDependency;
+use h4kuna\Fio\Exceptions\LogicException;
 use h4kuna\Fio\FioFactory as CoreFioFactory;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Nette\FioFactory;
@@ -25,6 +25,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use function assert;
+use function class_exists;
 use function is_string;
 
 /**
@@ -100,7 +101,10 @@ final class FioExtension extends CompilerExtension
 	public function beforeCompile(): void
 	{
 		if ($this->useRegistered('http.client', ClientInterface::class) === false) {
-			MissingDependency::checkGuzzlehttp();
+			if (class_exists(Client::class) === false) {
+				throw new LogicException('Missing PSR-18 client, install the default one by: composer require guzzlehttp/guzzle');
+			}
+
 			$this->addHttpService('http.client', Client::class, [CoreFioFactory::GuzzleOptions]);
 		}
 

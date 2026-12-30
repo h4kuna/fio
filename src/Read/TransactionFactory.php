@@ -12,7 +12,6 @@ use ReflectionNamedType;
 use ReflectionProperty;
 use stdClass;
 use function assert;
-use function get_debug_type;
 use function is_scalar;
 use function method_exists;
 use function property_exists;
@@ -91,6 +90,8 @@ class TransactionFactory
 
 	/**
 	 * @return scalar|null
+	 *
+	 * @throws ServiceUnavailable
 	 */
 	private static function columnValue(
 		stdClass $source,
@@ -104,7 +105,7 @@ class TransactionFactory
 
 		$value = $data->value;
 		if (!is_scalar($value)) {
-			throw new InvalidArgument(sprintf('Column "%s" has unsupported value type "%s".', $column, get_debug_type($value)));
+			throw ServiceUnavailable::forInvalidValue($column);
 		}
 
 		return $value;

@@ -2,16 +2,10 @@
 
 namespace h4kuna\Fio\Exceptions;
 
-use RuntimeException;
 use function sprintf;
 
 final class QueueLimit extends RuntimeException
 {
-
-	private function __construct(string $message)
-	{
-		parent::__construct($message);
-	}
 
 	public static function forAttempts(int $attempts): self
 	{

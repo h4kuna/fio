@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Tests\Fixtures;
 
-use LogicException;
+use h4kuna\Fio\Exceptions\LogicException;
 use Override;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;

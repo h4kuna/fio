@@ -11,13 +11,14 @@ use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
 use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\MissingDependency;
+use h4kuna\Fio\Exceptions\LogicException;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Pay\XMLFile;
 use h4kuna\Fio\Read\TransactionFactory;
 use h4kuna\Fio\Utils\FileRequestBlockingService;
 use h4kuna\Fio\Utils\FioRequestFactory;
 use Psr\Http\Client\ClientInterface;
+use function class_exists;
 use function is_string;
 
 final readonly class FioFactory
@@ -42,7 +43,6 @@ final readonly class FioFactory
 	 * @param array<array{token: string, account: string}> $accounts
 	 *
 	 * @throws InvalidState
-	 * @throws MissingDependency
 	 */
 	public function __construct(
 		array $accounts,
@@ -63,17 +63,11 @@ final readonly class FioFactory
 		);
 	}
 
-	/**
-	 * @throws InvalidState no account is defined
-	 */
 	public function createFioRead(string $name = ''): FioRead
 	{
 		return new FioRead($this->apiClient, $this->accountCollection->account($name));
 	}
 
-	/**
-	 * @throws InvalidState no account is defined
-	 */
 	public function createFioPay(string $name = ''): FioPay
 	{
 		return new FioPay($this->apiClient, $this->accountCollection->account($name), new XMLFile());
@@ -93,12 +87,11 @@ final readonly class FioFactory
 		}
 	}
 
-	/**
-	 * @throws MissingDependency
-	 */
 	private static function createClient(): ClientInterface
 	{
-		MissingDependency::checkGuzzlehttp();
+		if (class_exists(Client::class) === false) {
+			throw new LogicException('Missing PSR-18 client, install the default one by: composer require guzzlehttp/guzzle');
+		}
 
 		return new Client(self::GuzzleOptions);
 	}

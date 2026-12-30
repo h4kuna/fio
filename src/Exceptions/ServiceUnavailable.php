@@ -3,7 +3,6 @@
 namespace h4kuna\Fio\Exceptions;
 
 use Nette\Utils\Strings;
-use RuntimeException;
 use Throwable;
 use function sprintf;
 
@@ -19,7 +18,8 @@ class ServiceUnavailable extends RuntimeException
 		?Throwable $previous,
 	)
 	{
-		parent::__construct($message, $code, $previous);
+		parent::__construct($message, $previous);
+		$this->code = $code;
 	}
 
 	public static function fromException(Throwable $exception): self

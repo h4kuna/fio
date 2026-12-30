@@ -112,9 +112,6 @@ class FioPay
 		return $payment;
 	}
 
-	/**
-	 * @throws InvalidState no payment is defined
-	 */
 	public function getXml(): string
 	{
 		foreach ($this->payments as $property) {

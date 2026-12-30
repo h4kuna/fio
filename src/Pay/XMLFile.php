@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay;
 
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exceptions\LogicException;
 use h4kuna\Fio\Pay\Payment\Property;
 use Stringable;
 use XMLWriter;
@@ -15,56 +15,11 @@ class XMLFile
 	private ?XMLWriter $xml = null;
 
 
-	/**
-	 * @throws InvalidState
-	 */
 	public function setData(Property $data): self
 	{
-		if ($this->isReady() === false) {
-			$this->createEmptyXml();
-		}
-
-		return $this->setBody($data);
-	}
-
-	/**
-	 * @throws InvalidState
-	 */
-	public function getXml(): string
-	{
-		if ($this->isReady() === false) {
-			throw InvalidState::forEmptyXml();
-		}
-
-		return $this->endDocument();
-	}
-
-	private function isReady(): bool
-	{
-		return $this->xml !== null;
-	}
-
-	private function createEmptyXml(): void
-	{
-		$this->xml = new XMLWriter();
-		$this->xml->openMemory();
-		$this->xml->startDocument('1.0', 'UTF-8');
-		$this->xml->startElement('Import');
-		$this->xml->writeAttribute('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance');
-		$this->xml->writeAttribute('xsi:noNamespaceSchemaLocation', 'http://www.fio.cz/schema/importIB.xsd');
-		$this->xml->startElement('Orders');
-	}
-
-	/**
-	 * @throws InvalidState
-	 */
-	private function setBody(Property $data): self
-	{
-		if ($this->xml === null) {
-			throw InvalidState::forEmptyXml();
-		}
+		$xml = $this->xml ??= self::createEmptyXml();
 		$elements = $data->getExpectedProperty();
-		$this->xml->startElement($data->getStartXmlElement());
+		$xml->startElement($data->getStartXmlElement());
 		foreach ($data as $node => $value) {
 			if ($value === false || $value === null || $value === '' || $value === 0 || $value === 0.0) {
 				if ($elements[$node] === false) {
@@ -74,26 +29,37 @@ class XMLFile
 			}
 
 			assert(is_scalar($value) || $value instanceof Stringable);
-			$this->xml->startElement($node);
-			$this->xml->text((string) $value);
-			$this->xml->endElement();
+			$xml->startElement($node);
+			$xml->text((string) $value);
+			$xml->endElement();
 		}
-		$this->xml->endElement();
+		$xml->endElement();
 
 		return $this;
 	}
 
-	/**
-	 * @throws InvalidState
-	 */
-	private function endDocument(): string
+	public function getXml(): string
 	{
 		if ($this->xml === null) {
-			throw InvalidState::forEmptyXml();
+			throw new LogicException('First you must call setData(), the content can be read only once.');
 		}
+
 		$this->xml->endDocument();
 		$xml = $this->xml->outputMemory();
 		$this->xml = null;
+
+		return $xml;
+	}
+
+	private static function createEmptyXml(): XMLWriter
+	{
+		$xml = new XMLWriter();
+		$xml->openMemory();
+		$xml->startDocument('1.0', 'UTF-8');
+		$xml->startElement('Import');
+		$xml->writeAttribute('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance');
+		$xml->writeAttribute('xsi:noNamespaceSchemaLocation', 'http://www.fio.cz/schema/importIB.xsd');
+		$xml->startElement('Orders');
 
 		return $xml;
 	}
