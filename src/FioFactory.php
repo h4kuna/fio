@@ -23,6 +23,16 @@ use function is_string;
 final readonly class FioFactory
 {
 
+	/**
+	 * Timeouts in seconds for the built-in Guzzle client only.
+	 *
+	 * @internal
+	 */
+	public const array GuzzleOptions = [
+		'timeout' => 60.0,
+		'connect_timeout' => 5.0,
+	];
+
 	private AccountCollection $accountCollection;
 
 	private ApiClient $apiClient;
@@ -90,7 +100,7 @@ final readonly class FioFactory
 	{
 		MissingDependency::checkGuzzlehttp();
 
-		return new Client();
+		return new Client(self::GuzzleOptions);
 	}
 
 	private static function createRequestFactory(): FioRequestFactory
