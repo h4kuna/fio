@@ -3,7 +3,8 @@
 namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Utils\Fio;
 use ReflectionAttribute;
 use ReflectionClass;
@@ -11,12 +12,10 @@ use ReflectionNamedType;
 use ReflectionProperty;
 use stdClass;
 use function assert;
-use function get_debug_type;
 use function is_scalar;
 use function method_exists;
 use function property_exists;
 use function settype;
-use function sprintf;
 use function strval;
 use function ucfirst;
 
@@ -29,14 +28,12 @@ class TransactionFactory
 	private array $mapping = [];
 
 
+	/**
+	 * @throws ServiceUnavailableException
+	 */
 	public function create(stdClass $source): object
 	{
 		$transaction = $this->createTransaction();
-
-		// keep original data
-		if (property_exists($transaction, 'original')) {
-			$transaction->original = $source;
-		}
 
 		$map = $this->mapping[$transaction::class] ??= self::createMapping($transaction::class);
 
@@ -50,13 +47,13 @@ class TransactionFactory
 			if (method_exists($transaction, $method)) {
 				$transaction->$method($value);
 			} elseif (property_exists($transaction, $propertyName)) {
-				$transaction->$propertyName = $this->castValue($value, $type);
+				$property->setValue($transaction, $this->castValue($value, $type)); // it can initialize a readonly property
 			} else {
-				throw new InvalidArgument(sprintf('Missing property "%s" or method "%s" for set value.', $propertyName, $method));
+				throw InvalidArgumentException::forMissingProperty($propertyName, $method);
 			}
 		}
 
-		return $this->backCompatibility($transaction);
+		return $transaction;
 	}
 
 	protected function createTransaction(): object
@@ -87,6 +84,8 @@ class TransactionFactory
 
 	/**
 	 * @return scalar|null
+	 *
+	 * @throws ServiceUnavailableException
 	 */
 	private static function columnValue(
 		stdClass $source,
@@ -100,7 +99,7 @@ class TransactionFactory
 
 		$value = $data->value;
 		if (!is_scalar($value)) {
-			throw new InvalidArgument(sprintf('Column "%s" has unsupported value type "%s".', $column, get_debug_type($value)));
+			throw ServiceUnavailableException::forInvalidValue($column);
 		}
 
 		return $value;
@@ -108,6 +107,8 @@ class TransactionFactory
 
 	/**
 	 * @param scalar|null $value
+	 *
+	 * @throws ServiceUnavailableException
 	 */
 	private function castValue(
 		$value,
@@ -133,28 +134,15 @@ class TransactionFactory
 
 	/**
 	 * @param scalar|null $value
+	 *
+	 * @throws ServiceUnavailableException
 	 */
 	protected function customFormat(
 		$value,
 		ReflectionNamedType $type,
 	): mixed
 	{
-		throw new InvalidArgument(sprintf('Values "%s" does not have support type "%s".', strval($value), $type->getName()));
-	}
-
-	/**
-	 * @param T $transaction
-	 * @return T
-	 *
-	 * @template T of object
-	 */
-	protected function backCompatibility(object $transaction): object
-	{
-		if ($transaction instanceof Transaction) {
-			$transaction->volume = $transaction->amount; // @phpstan-ignore property.deprecated (kept for backward compatibility)
-		}
-
-		return $transaction;
+		throw InvalidArgumentException::forUnsupportedType(strval($value), $type->getName());
 	}
 
 }

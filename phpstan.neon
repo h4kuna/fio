@@ -1,11 +1,31 @@
 parameters:
 	level: max
+	checkMissingOverrideMethodAttribute: true
 	paths:
 		- src
 		- tests/src
 	strictRules:
 		noVariableVariables: false
+	exceptions:
+		check:
+			missingCheckedExceptionInThrows: true
+			tooWideThrowType: true
+		implicitThrows: false
+		checkedExceptionClasses:
+			- h4kuna\Dir\Exceptions\IOException
+			- h4kuna\Fio\Exception\RuntimeException
+			- Psr\Http\Client\ClientExceptionInterface
+	ignoreErrors:
+		- # values are set by TransactionFactory via reflection
+			identifier: property.uninitializedReadonly
+			path: src/Read/Transaction.php
+		- # @throws is not needed in tests
+			identifier: missingType.checkedException
+			path: tests/*
+			reportUnmatched: false
 
 includes:
-	- vendor/phpstan/phpstan-strict-rules/rules.neon
 	- vendor/phpstan/phpstan-deprecation-rules/rules.neon
+	- vendor/phpstan/phpstan-phpunit/extension.neon
+	- vendor/phpstan/phpstan-phpunit/rules.neon
+	- vendor/phpstan/phpstan-strict-rules/rules.neon

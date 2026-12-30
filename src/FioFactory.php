@@ -5,103 +5,101 @@ namespace h4kuna\Fio;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use h4kuna\Dir\Dir;
+use h4kuna\Dir\Exceptions\IOException;
 use h4kuna\Dir\TempDir;
 use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\MissingDependency;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LogicException;
+use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Pay\XMLFile;
-use h4kuna\Fio\Read\Json;
+use h4kuna\Fio\Read\TransactionFactory;
 use h4kuna\Fio\Utils\FileRequestBlockingService;
 use h4kuna\Fio\Utils\FioRequestFactory;
-use h4kuna\Fio\Utils\Queue;
 use Psr\Http\Client\ClientInterface;
+use function class_exists;
 use function is_string;
 
-class FioFactory
+final readonly class FioFactory
 {
 
-	protected AccountCollection $accountCollection;
+	/**
+	 * Timeouts in seconds for the built-in Guzzle client only.
+	 *
+	 * @internal
+	 */
+	public const array GuzzleOptions = [
+		'timeout' => 60.0,
+		'connect_timeout' => 5.0,
+	];
 
-	protected Queue $queue;
+	private AccountCollection $accountCollection;
+
+	private ApiClient $apiClient;
 
 
 	/**
-	 * @param array<array{token: string, account: string}> $accounts
+	 * @param array<array{token?: string|null, account?: string|null}> $accounts
+	 *
+	 * @throws InvalidStateException
 	 */
 	public function __construct(
 		array $accounts,
-		string|Dir $temp = 'fio',
+		string|Dir|RequestBlockingServiceContract $temp = 'fio',
 		?ClientInterface $client = null,
 		?FioRequestFactory $fioRequestFactory = null,
+		?TransactionFactory $transactionFactory = null,
 	)
 	{
-		$this->accountCollection = $this->createAccountCollection($accounts);
-		$this->queue = $this->createQueue(
-			$this->createRequestBlockingService(is_string($temp) ? new TempDir($temp) : $temp),
-			$client ?? self::createClientInterface(),
-			$fioRequestFactory ?? self::createRequestFactory(),
+		$this->accountCollection = AccountCollectionFactory::create($accounts);
+		$this->apiClient = new ApiClient(
+			new FioClient(
+				$client ?? self::createClient(),
+				$fioRequestFactory ?? self::createRequestFactory(),
+				$temp instanceof RequestBlockingServiceContract ? $temp : self::createRequestBlockingService($temp),
+			),
+			$transactionFactory ?? new TransactionFactory(),
 		);
 	}
 
 	public function createFioRead(string $name = ''): FioRead
 	{
-		return new FioRead($this->queue, $this->accountCollection->account($name), $this->createReader());
+		return new FioRead($this->apiClient, $this->accountCollection->account($name));
 	}
 
 	public function createFioPay(string $name = ''): FioPay
 	{
-		return new FioPay($this->queue, $this->accountCollection->account($name), $this->createXmlFile());
-	}
-
-	protected function createQueue(
-		RequestBlockingServiceContract $requestBlockingService,
-		ClientInterface $client,
-		FioRequestFactory $fioRequestFactory,
-	): Queue
-	{
-		return new Queue($client, $fioRequestFactory, $requestBlockingService);
-	}
-
-	protected function createRequestBlockingService(Dir $tempDir): RequestBlockingServiceContract
-	{
-		return new FileRequestBlockingService($tempDir->create());
+		return new FioPay($this->apiClient, $this->accountCollection->account($name), new XMLFile());
 	}
 
 	/**
-	 * @param array<array{token: string, account: string}> $accounts
+	 * @throws InvalidStateException
 	 */
-	protected function createAccountCollection(array $accounts): AccountCollection
+	private static function createRequestBlockingService(string|Dir $temp): RequestBlockingServiceContract
 	{
-		return AccountCollectionFactory::create($accounts);
+		try {
+			$dir = is_string($temp) ? new TempDir($temp) : $temp;
+
+			return new FileRequestBlockingService($dir->create());
+		} catch (IOException $e) {
+			throw InvalidStateException::fromException($e);
+		}
 	}
 
-	protected function createReader(): Json
+	private static function createClient(): ClientInterface
 	{
-		return new Json();
-	}
+		if (class_exists(Client::class) === false) {
+			throw new LogicException('Missing PSR-18 client, install the default one by: composer require guzzlehttp/guzzle');
+		}
 
-	/**
-	 * PAY *********************************************************************
-	 * *************************************************************************
-	 */
-	protected function createXmlFile(): XMLFile
-	{
-		return new XMLFile();
-	}
-
-	private static function createClientInterface(): ClientInterface
-	{
-		MissingDependency::checkGuzzlehttp();
-
-		return new Client();
+		return new Client(self::GuzzleOptions);
 	}
 
 	private static function createRequestFactory(): FioRequestFactory
 	{
-		MissingDependency::checkGuzzlehttp();
-
 		$httpFactory = new HttpFactory();
+
 		return new FioRequestFactory($httpFactory, $httpFactory);
 	}
 

@@ -4,17 +4,11 @@ namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
 
-class Transaction
+final readonly class Transaction
 {
 
 	#[Column(id: 0)]
 	public DateTimeImmutable $moveDate;
-
-	/**
-	 * @deprecated use amount
-	 */
-	#[Column(id: 1)]
-	public float $volume;
 
 	#[Column(id: 1)]
 	public float $amount;

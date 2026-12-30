@@ -2,12 +2,14 @@
 
 namespace h4kuna\Fio\Account;
 
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use Nette\Utils\Strings;
+use Override;
+use function array_key_exists;
 use function strlen;
 use function substr;
 
-class Bank
+final readonly class Bank
 {
 
 	private function __construct(
@@ -38,6 +40,7 @@ class Bank
 		return $this->getAccount() . $this->bankCode();
 	}
 
+	#[Override]
 	public function __toString(): string
 	{
 		return $this->getAccount();
@@ -66,11 +69,11 @@ class Bank
 		/** @var ?array{account: string, code?: string} $find */
 		$find = Strings::match($account, '~^(?P<account>[a-z0-9]{1,34})(?P<code>/[a-z0-9]{11})?$~i');
 		if ($find === null) {
-			throw new InvalidArgument('Account must have format account[/code].');
+			throw InvalidArgumentException::forInternationalAccount();
 		}
 
 		$bankCode = '';
-		if (isset($find['code']) && $find['code'] !== '') {
+		if (array_key_exists('code', $find) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 		}
 
@@ -82,23 +85,23 @@ class Bank
 		/** @var ?array{account: string, code?: string, prefix?: string} $find */
 		$find = Strings::match($account, '~^(?P<prefix>\d+-)?(?P<account>\d+)(?P<code>/\d+)?$~');
 		if ($find === null) {
-			throw new InvalidArgument('Account must have format [prefix-]account[/code].');
+			throw InvalidArgumentException::forNationalAccount();
 		}
 
 		if (strlen($find['account']) > 16) {
-			throw new InvalidArgument('Account max length is 16 chars.');
+			throw InvalidArgumentException::forAccountLength();
 		}
 
 		$account = $find['account'];
 		$prefix = $bankCode = '';
-		if (isset($find['code']) && $find['code'] !== '') {
+		if (array_key_exists('code', $find) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 			if (strlen($bankCode) !== 4) {
-				throw new InvalidArgument('Code must have 4 chars length.');
+				throw InvalidArgumentException::forBankCode();
 			}
 		}
 
-		if (isset($find['prefix']) && $find['prefix'] !== '') {
+		if (array_key_exists('prefix', $find) && $find['prefix'] !== '') {
 			$prefix = substr($find['prefix'], 0, -1);
 		}
 

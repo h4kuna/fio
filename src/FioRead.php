@@ -4,13 +4,12 @@ namespace h4kuna\Fio;
 
 use DateTimeInterface;
 use h4kuna\Fio\Account\FioAccount;
-use h4kuna\Fio\Read\Reader;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LowAuthorizationException;
+use h4kuna\Fio\Exception\QueueLimitException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Read\TransactionList;
-use h4kuna\Fio\Utils\Fio;
-use h4kuna\Fio\Utils\Queue;
-use Psr\Http\Message\ResponseInterface;
 use function date;
-use function vsprintf;
 
 /**
  * Read from information Fio account
@@ -19,30 +18,38 @@ class FioRead
 {
 
 	public function __construct(
-		private Queue $queue,
+		private ApiClient $apiClient,
 		private FioAccount $account,
-		private Reader $reader,
 	)
 	{
 	}
 
 	/**
 	 * Movements in date range.
+	 *
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function movements(
 		int|string|DateTimeInterface $from = '-1 week',
 		int|string|DateTimeInterface $to = 'now',
 	): TransactionList
 	{
-		$data = $this->download('periods/%s/%s/%s/transactions.%s', Fio::date($from), Fio::date($to), $this->reader->getExtension());
-
-		return $this->reader->create($data);
+		return $this->apiClient->periods($this->account->getToken(), $from, $to);
 	}
 
 	/**
-	 * List of movements.
+	 * Movements of the account statement.
 	 *
-	 * @param int $year format YYYY, empty string is current
+	 * @param int $moveId number of the statement
+	 * @param int $year format YYYY, 0 is current
+	 *
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function movementId(
 		int $moveId,
@@ -52,51 +59,52 @@ class FioRead
 		if ($year === 0) {
 			$year = (int) date('Y');
 		}
-		$data = $this->download('by-id/%s/%s/%s/transactions.%s', (string) $year, (string) $moveId, $this->reader->getExtension());
 
-		return $this->reader->create($data);
+		return $this->apiClient->byId($this->account->getToken(), $year, $moveId);
 	}
 
 	/**
 	 * Last movements from last breakpoint.
+	 *
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function lastDownload(): TransactionList
 	{
-		$data = $this->download('last/%s/transactions.%s', $this->reader->getExtension());
-
-		return $this->reader->create($data);
+		return $this->apiClient->last($this->account->getToken());
 	}
 
 	/**
 	 * Set break point to id.
+	 *
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
-	public function setLastId(int $moveId): ResponseInterface
+	public function setLastId(int $moveId): void
 	{
-		return $this->download('set-last-id/%s/%s/', (string) $moveId);
+		$this->apiClient->setLastId($this->account->getToken(), $moveId);
 	}
 
 	/**
 	 * Set breakpoint to date.
+	 *
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
-	public function setLastDate(int|string|DateTimeInterface $date): ResponseInterface
+	public function setLastDate(int|string|DateTimeInterface $date): void
 	{
-		return $this->download('set-last-date/%s/%s/', Fio::date($date));
+		$this->apiClient->setLastDate($this->account->getToken(), $date);
 	}
 
 	public function getAccount(): FioAccount
 	{
 		return $this->account;
-	}
-
-	private function download(
-		string $apiUrl,
-		string ...$args,
-	): ResponseInterface
-	{
-		$token = $this->account->getToken();
-		$requestUrl = Fio::REST_URL . vsprintf($apiUrl, [$token, ...$args]);
-
-		return $this->queue->download($token, $requestUrl);
 	}
 
 }

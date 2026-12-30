@@ -2,59 +2,41 @@
 
 namespace h4kuna\Fio\Tests\Unit\Utils;
 
-use Closure;
 use GuzzleHttp\Psr7\Response;
 use h4kuna\Dir\Dir;
-use h4kuna\Fio\Tests\Fixtures\TestCase;
 use h4kuna\Fio\Utils\FileRequestBlockingService;
-use Tester\Assert;
-use function time;
-use function unlink;
+use PHPUnit\Framework\TestCase;
+use function microtime;
+use function sys_get_temp_dir;
+use function uniqid;
 
-require __DIR__ . '/../../bootstrap.php';
-
-/**
- * @testCase
- */
 final class FileRequestBlockingServiceTest extends TestCase
 {
 
-	/**
-	 * @return array<string|int, array{0: Closure(static):void}>
-	 */
-	public static function data(): array
+	public function testSecondRequestWaits(): void
 	{
-		return [
-			[static function (self $self): void {
-				$self->assert();
-			}],
-		];
+		$service = self::create();
+		$start = microtime(true);
+		$service->synchronize('foo', static fn (): Response => new Response());
+		$response = $service->synchronize('foo', static fn (): Response => new Response(201));
+
+		self::assertSame(201, $response?->getStatusCode());
+		self::assertGreaterThanOrEqual(1.0, microtime(true) - $start);
 	}
 
-	/**
-	 * @param Closure(static):void $assert
-	 *
-	 * @dataProvider data
-	 */
-	public function testBasic(Closure $assert): void
+	public function testDifferentTokensDoNotWait(): void
 	{
-		$assert($this);
+		$service = self::create();
+		$start = microtime(true);
+		$service->synchronize('foo', static fn (): Response => new Response());
+		$service->synchronize('bar', static fn (): Response => new Response());
+
+		self::assertLessThan(1.0, microtime(true) - $start);
 	}
 
-	public function assert(): void
+	private static function create(): FileRequestBlockingService
 	{
-		@unlink(__DIR__ . '/../../../temp/blocking/d41d8cd98f00b204e9800998ecf8427e');
-		$waitTime = 2;
-		$start = time();
-		$fileRequest = new FileRequestBlockingService((new Dir(__DIR__ . '/../../../temp/blocking'))->create(), $waitTime);
-		$fileRequest->synchronize('0123456789abcd', static fn () => new Response());
-		$fileRequest->synchronize('0123456789abcd', static fn () => new Response(201));
-		$end = time();
-
-		Assert::same($waitTime, $end - $start);
+		return new FileRequestBlockingService((new Dir(sys_get_temp_dir() . '/' . uniqid('fio', true)))->create(), 2);
 	}
 
 }
-
-
-(new FileRequestBlockingServiceTest())->run();

@@ -5,21 +5,15 @@ namespace h4kuna\Fio\Tests\Unit\Pay\Payment;
 use h4kuna\Fio\FioPay;
 use h4kuna\Fio\Pay\Payment\National;
 use h4kuna\Fio\Pay\XMLFile;
-use h4kuna\Fio\Tests\Fixtures\FioFactory;
-use h4kuna\Fio\Tests\Fixtures\TestCase;
-use Tester\Assert;
-use function assert;
+use h4kuna\Fio\Tests\Fixtures\Data;
+use h4kuna\Fio\Tests\Fixtures\Factory;
+use h4kuna\Fio\Tests\Fixtures\HttpClient;
+use Override;
+use PHPUnit\Framework\TestCase;
 use function date;
-use function h4kuna\Fio\Tests\loadResult;
-use function is_string;
 use function str_replace;
 
-require __DIR__ . '/../../../bootstrap.php';
-
-/**
- * @testCase
- */
-class NationalTest extends TestCase
+final class NationalTest extends TestCase
 {
 
 	private FioPay $fioPay;
@@ -34,20 +28,19 @@ class NationalTest extends TestCase
 		$xml = $this->xmlFile->setData($pay)->getXml();
 
 		// Testinium\File::save('payment/pay-minimum.xml', $xml);
-		Assert::equal(loadResult('payment/pay-minimum.xml'), $xml);
+		self::assertEquals(Data::load('payment/pay-minimum.xml'), $xml);
 
 		// same Property paymentFactory
 		$pay->setAccountTo('987654321')->setBankCode('0123');
 		$xml = $this->xmlFile->setData($pay)->getXml();
-		Assert::equal(loadResult('payment/pay-minimum.xml'), $xml);
+		self::assertEquals(Data::load('payment/pay-minimum.xml'), $xml);
 
 		// cloned paymentFactory Property
 		$pay = $this->fioPay->createNational(500, '987654321', '0123');
 		$xml = $this->xmlFile->setData($pay)->getXml();
-		$expectedXml = loadResult('payment/pay-minimum.xml');
-		assert(is_string($expectedXml));
-		Assert::same(str_replace('2015-01-23', date('Y-m-d'), $expectedXml, $count), $xml);
-		Assert::same(1, $count);
+		$expectedXml = Data::load('payment/pay-minimum.xml');
+		self::assertSame(str_replace('2015-01-23', date('Y-m-d'), $expectedXml, $count), $xml);
+		self::assertSame(1, $count);
 	}
 
 	public function testMaximum(): void
@@ -64,16 +57,14 @@ class NationalTest extends TestCase
 			->setPaymentType(National::PAYMENT_PRIORITY);
 		$xml = $this->xmlFile->setData($pay)->getXml();
 
-		Assert::same(loadResult('payment/pay-maximum.xml'), $xml);
+		self::assertSame(Data::load('payment/pay-maximum.xml'), $xml);
 	}
 
+	#[Override]
 	protected function setUp(): void
 	{
-		$fioFactory = new FioFactory();
-		$this->fioPay = $fioFactory->createFioPay();
-		$this->xmlFile = $fioFactory->getXmlFile();
+		$this->fioPay = Factory::create(new HttpClient())->createFioPay();
+		$this->xmlFile = new XMLFile();
 	}
 
 }
-
-(new NationalTest())->run();

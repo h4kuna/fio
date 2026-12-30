@@ -4,15 +4,18 @@ namespace h4kuna\Fio\Read;
 
 use Countable;
 use Generator;
-use h4kuna\Fio\Utils\Fio;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use IteratorAggregate;
+use Nette\Utils\Json;
+use Nette\Utils\JsonException;
+use Override;
 use stdClass;
 use function assert;
 use function count;
 use function is_array;
 use function is_int;
 use function is_object;
-use function is_scalar;
 
 /**
  * @implements IteratorAggregate<int, Transaction>
@@ -20,54 +23,73 @@ use function is_scalar;
 final class TransactionList implements Countable, IteratorAggregate
 {
 
-	private stdClass $info;
-
 	/**
-	 * @var array<int|string, mixed>
+	 * @param array<int|string, mixed> $transactions
 	 */
-	private array $transactions;
-
-	private ?TransactionFactory $transactionFactory;
-
-
-	public function __construct(
-		stdClass $response,
-		?TransactionFactory $transactionFactory = null,
+	private function __construct(
+		private Info $info,
+		private array $transactions,
+		private ?TransactionFactory $transactionFactory,
 	)
 	{
-		$this->info = self::extractInfo($response);
-		$this->transactions = self::extractTransactions($response);
-
-		foreach (['dateEnd', 'dateStart'] as $key) {
-			if (isset($this->info->$key) && is_scalar($this->info->$key)) {
-				$this->info->$key = Fio::toDate((string) $this->info->$key);
-			}
-		}
-
-		if ($transactionFactory === null && $this->transactions !== []) {
-			$transactionFactory = new TransactionFactory();
-		}
-		$this->transactionFactory = $transactionFactory;
 	}
 
-	public function getInfo(): stdClass
+	/**
+	 * @throws ServiceUnavailableException
+	 */
+	public static function fromJson(
+		string $content,
+		TransactionFactory $transactionFactory,
+	): self
+	{
+		try {
+			$json = Json::decode($content);
+		} catch (JsonException $e) {
+			throw ServiceUnavailableException::forInvalidJson($content, $e);
+		}
+
+		if (!$json instanceof stdClass) {
+			throw ServiceUnavailableException::forMissingStatement($content);
+		}
+
+		$statement = $json->accountStatement ?? null;
+		if (!$statement instanceof stdClass) {
+			throw ServiceUnavailableException::forMissingStatement($content);
+		}
+
+		$info = $statement->info ?? null;
+		if (!$info instanceof stdClass) {
+			throw ServiceUnavailableException::forInvalidValue('info');
+		}
+
+		return new self(Info::fromResponse($info), self::extractTransactions($statement), $transactionFactory);
+	}
+
+	public function getInfo(): Info
 	{
 		return $this->info;
 	}
 
+	/**
+	 * @throws ServiceUnavailableException
+	 */
+	#[Override]
 	public function getIterator(): Generator
 	{
 		foreach ($this->transactions as $k => $item) {
-			if ($this->transactionFactory === null) {
+			if ($this->transactionFactory === null) { // unserialized
 				yield $k => $item;
 				continue;
 			}
 
-			assert($item instanceof stdClass);
+			if (!$item instanceof stdClass) {
+				throw ServiceUnavailableException::forInvalidValue('transaction');
+			}
 			yield $k => $this->transactionFactory->create($item);
 		}
 	}
 
+	#[Override]
 	public function count(): int
 	{
 		return count($this->transactions);
@@ -75,15 +97,14 @@ final class TransactionList implements Countable, IteratorAggregate
 
 	/**
 	 * @return array<string, mixed>
+	 *
+	 * @throws ServiceUnavailableException
 	 */
 	public function __serialize(): array
 	{
 		$transactions = [];
 		foreach ($this as $k => $transaction) {
 			assert(is_int($k) && is_object($transaction));
-			if (isset($transaction->original)) {
-				$transaction->original = null;
-			}
 			$transactions[$k] = $transaction;
 		}
 
@@ -95,38 +116,44 @@ final class TransactionList implements Countable, IteratorAggregate
 
 	/**
 	 * @param array<string, mixed> $data
+	 *
+	 * @throws InvalidStateException
 	 */
 	public function __unserialize(array $data): void
 	{
 		$info = $data['info'] ?? null;
-		$transactions = $data['transactions'] ?? [];
-		assert($info instanceof stdClass && is_array($transactions));
+		$transactions = $data['transactions'] ?? null;
+		if (!$info instanceof Info || is_array($transactions) === false) {
+			throw InvalidStateException::forSerializedList();
+		}
 
 		$this->info = $info;
 		$this->transactions = $transactions;
 		$this->transactionFactory = null;
 	}
 
-	private static function extractInfo(stdClass $response): stdClass
-	{
-		$info = $response->info ?? null;
-
-		return $info instanceof stdClass ? $info : new stdClass();
-	}
-
 	/**
 	 * @return array<int|string, mixed>
+	 *
+	 * @throws ServiceUnavailableException
 	 */
-	private static function extractTransactions(stdClass $response): array
+	private static function extractTransactions(stdClass $statement): array
 	{
-		$transactionList = $response->transactionList ?? null;
-		if (!$transactionList instanceof stdClass) {
+		$transactionList = $statement->transactionList ?? null;
+		if ($transactionList === null) { // no movements
 			return [];
 		}
 
-		$transactions = $transactionList->transaction ?? [];
+		if (!$transactionList instanceof stdClass) {
+			throw ServiceUnavailableException::forInvalidValue('transactionList');
+		}
 
-		return is_array($transactions) ? $transactions : [];
+		$transactions = $transactionList->transaction ?? [];
+		if (is_array($transactions) === false) {
+			throw ServiceUnavailableException::forInvalidValue('transaction');
+		}
+
+		return $transactions;
 	}
 
 }
