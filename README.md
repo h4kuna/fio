@@ -15,11 +15,11 @@ Supports the [Fio API](https://www.fio.cz/docs/cz/API_Bankovnictvi.pdf). Movemen
 Here is the [changelog](changelog.md).
 
 ### Nette framework
-Follow this [extension](https://github.com/h4kuna/fio-nette).
+The extension is a part of this package, see [how to use it](src/Nette/README.md).
 
 ### Installation to project by composer
 
-Requires PHP 8.2 or newer.
+Requires 64-bit PHP 8.3 or newer.
 
 ```sh
 composer require h4kuna/fio
@@ -27,6 +27,8 @@ composer require h4kuna/fio
 # optional, default HTTP client used by FioFactory
 composer require guzzlehttp/guzzle
 ```
+
+The default client waits at most 5 seconds for the connection and 60 seconds for the whole request. If you need other limits, pass your own client.
 
 Without Guzzle, pass your own PSR-18 client and `Utils\FioRequestFactory` to the `FioFactory` constructor.
 
@@ -38,7 +40,7 @@ Without Guzzle, pass your own PSR-18 client and `Utils\FioRequestFactory` to the
 - only XML or ABO file for import
 
 ### How to use
-Here is an [example](tests/src/E2E/FioTest.php), you can run it from the CLI. The script requires `account.ini` in the same directory (see [account.ini.example](tests/src/E2E/account.ini.example)), which looks like this:
+Save the accounts for example to `account.ini`:
 
 ```ini
 [my-account]
@@ -50,12 +52,12 @@ account = 987654321
 token = zyxuvtsrfd
 ```
 
-The class `FioFactory` helps you create instances of the classes `FioPay` and `FioRead`. The second parameter of the constructor is the temp directory used to block concurrent requests with the same token (Fio allows one request per 30 seconds), the default is `h4kuna/fio` in the system temp directory.
+The class `FioFactory` helps you create instances of the classes `FioPay` and `FioRead`. The second parameter of the constructor is the temp directory used to block concurrent requests with the same token (Fio allows one request per 30 seconds), the default is `h4kuna/fio` in the system temp directory. If the application runs on more servers, pass your own implementation of [RequestBlockingServiceContract](src/Contracts/RequestBlockingServiceContract.php) instead.
 
 ```php
 use h4kuna\Fio;
 
-$fioFactory = new Fio\FioFactory(parse_ini_file($ini, true));
+$fioFactory = new Fio\FioFactory(parse_ini_file('account.ini', true));
 
 $fioRead = $fioFactory->createFioRead('my-account');
 $fioPay = $fioFactory->createFioPay('wife-account');
@@ -136,7 +138,48 @@ $list = $fioRead->lastDownload();
 var_dump($list->getInfo()->idLastDownload); // 123456789
 ```
 
-> Tip: You can use your own transaction class. Extend `Read\TransactionFactory` and override `createTransaction()`, pass the factory to `Read\Json::__construct()` and return this reader from `createReader()` in your own subclass of `FioFactory`.
+#### Own transaction class
+
+Mark the properties by the attribute `Column` with the number of the column and pass your factory to `FioFactory`:
+
+```php
+use h4kuna\Fio;
+
+final class MyTransaction
+{
+
+	#[Fio\Read\Column(id: 1)]
+	public float $amount;
+
+	#[Fio\Read\Column(id: 5)]
+	public ?string $variableSymbol;
+
+}
+
+final class MyTransactionFactory extends Fio\Read\TransactionFactory
+{
+
+	protected function createTransaction(): object
+	{
+		return new MyTransaction();
+	}
+
+}
+
+$fioFactory = new Fio\FioFactory($accounts, transactionFactory: new MyTransactionFactory());
+```
+
+## Errors
+
+All exceptions are in the namespace `h4kuna\Fio\Exceptions`:
+
+- `ServiceUnavailable` - the bank does not respond or the response is unexpected
+- `LowAuthorization` - extends `ServiceUnavailable`, HTTP status 422, old movements must be allowed in the internet banking first
+- `QueueLimit` - the bank refused the request three times because of too many requests
+- `InvalidState` - no account is defined or the temp directory is not writable
+- `InvalidArgument` - a wrong value from your code
+
+> If `send()` throws `ServiceUnavailable`, the payment may have been accepted. Check the internet banking before you send it again.
 
 ## Payment (writing)
 
