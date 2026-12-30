@@ -15,6 +15,7 @@
     "php": ">=8.3",
     "ext-mbstring": "*",
     "ext-simplexml": "*",
+    "ext-libxml": "*",
     "ext-xmlwriter": "*",
     "guzzlehttp/psr7": "^2.4 || ^3.0",
     "h4kuna/dir": "^0.1.8",
