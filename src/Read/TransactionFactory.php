@@ -16,7 +16,6 @@ use function is_scalar;
 use function method_exists;
 use function property_exists;
 use function settype;
-use function sprintf;
 use function strval;
 use function ucfirst;
 
@@ -55,7 +54,7 @@ class TransactionFactory
 			} elseif (property_exists($transaction, $propertyName)) {
 				$transaction->$propertyName = $this->castValue($value, $type);
 			} else {
-				throw new InvalidArgumentException(sprintf('Missing property "%s" or method "%s" for set value.', $propertyName, $method));
+				throw InvalidArgumentException::forMissingProperty($propertyName, $method);
 			}
 		}
 
@@ -148,7 +147,7 @@ class TransactionFactory
 		ReflectionNamedType $type,
 	): mixed
 	{
-		throw new InvalidArgumentException(sprintf('Values "%s" does not have support type "%s".', strval($value), $type->getName()));
+		throw InvalidArgumentException::forUnsupportedType(strval($value), $type->getName());
 	}
 
 }

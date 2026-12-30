@@ -80,7 +80,7 @@ final class AccountCollectionTest extends TestCase
 
 	public function testAccountCollectionFactoryThrowAccount(): void
 	{
-		$this->expectExceptionObject(new InvalidArgumentException('Key "account" is required for alias "foo".'));
+		$this->expectExceptionObject(InvalidArgumentException::forMissingAccountKey('account', 'foo'));
 		/** @phpstan-ignore-next-line */
 		AccountCollectionFactory::create([
 			'foo' => [
@@ -91,7 +91,7 @@ final class AccountCollectionTest extends TestCase
 
 	public function testAccountCollectionFactoryThrowToken(): void
 	{
-		$this->expectExceptionObject(new InvalidArgumentException('Key "token" is required for alias "foo".'));
+		$this->expectExceptionObject(InvalidArgumentException::forMissingAccountKey('token', 'foo'));
 		/** @phpstan-ignore-next-line */
 		AccountCollectionFactory::create([
 			'foo' => [

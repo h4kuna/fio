@@ -80,7 +80,7 @@ abstract class Foreign extends Property
 	{
 		$country = strtoupper($benefCountry);
 		if (strlen($country) !== 2 && $country !== 'TCH') {
-			throw new InvalidArgumentException('Look at to manual for country code section 6.3.3.');
+			throw InvalidArgumentException::forCountry();
 		}
 		$this->benefCountry = $country;
 

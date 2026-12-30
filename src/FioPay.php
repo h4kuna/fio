@@ -145,7 +145,7 @@ class FioPay
 			$content = $filename;
 			$extension = str_starts_with($filename, '<') ? self::XML : InvalidArgumentException::checkIsInList(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), self::EXTENSIONS);
 		} else {
-			throw new InvalidArgumentException('Is supported only filepath or file content. Or missing payments.');
+			throw InvalidArgumentException::forMissingContent();
 		}
 
 		return $this->apiClient->import($this->account->getToken(), $extension, $this->language, $content);

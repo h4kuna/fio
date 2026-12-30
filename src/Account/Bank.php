@@ -68,7 +68,7 @@ class Bank
 		/** @var ?array{account: string, code?: string} $find */
 		$find = Strings::match($account, '~^(?P<account>[a-z0-9]{1,34})(?P<code>/[a-z0-9]{11})?$~i');
 		if ($find === null) {
-			throw new InvalidArgumentException('Account must have format account[/code].');
+			throw InvalidArgumentException::forInternationalAccount();
 		}
 
 		$bankCode = '';
@@ -84,11 +84,11 @@ class Bank
 		/** @var ?array{account: string, code?: string, prefix?: string} $find */
 		$find = Strings::match($account, '~^(?P<prefix>\d+-)?(?P<account>\d+)(?P<code>/\d+)?$~');
 		if ($find === null) {
-			throw new InvalidArgumentException('Account must have format [prefix-]account[/code].');
+			throw InvalidArgumentException::forNationalAccount();
 		}
 
 		if (strlen($find['account']) > 16) {
-			throw new InvalidArgumentException('Account max length is 16 chars.');
+			throw InvalidArgumentException::forAccountLength();
 		}
 
 		$account = $find['account'];
@@ -96,7 +96,7 @@ class Bank
 		if (isset($find['code']) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 			if (strlen($bankCode) !== 4) {
-				throw new InvalidArgumentException('Code must have 4 chars length.');
+				throw InvalidArgumentException::forBankCode();
 			}
 		}
 

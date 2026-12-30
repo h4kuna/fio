@@ -37,7 +37,7 @@ class AccountCollection implements Countable, IteratorAggregate
 		if (isset($this->accounts[$alias])) {
 			return $this->accounts[$alias];
 		}
-		throw new InvalidArgumentException('This account alias does not exists: ' . $alias);
+		throw InvalidArgumentException::forUnknownAlias($alias);
 	}
 
 	private function getDefault(): FioAccount
@@ -55,7 +55,7 @@ class AccountCollection implements Countable, IteratorAggregate
 	): AccountCollection
 	{
 		if (isset($this->accounts[$alias])) {
-			throw new InvalidArgumentException('This alias already exists: ' . $alias);
+			throw InvalidArgumentException::forDuplicateAlias($alias);
 		}
 
 		$this->accounts[$alias] = $account;

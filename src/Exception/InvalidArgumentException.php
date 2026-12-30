@@ -14,9 +14,91 @@ use function strlen;
 final class InvalidArgumentException extends PhpInvalidArgumentException
 {
 
+	private function __construct(
+		string $message,
+		?Throwable $previous = null,
+	)
+	{
+		parent::__construct($message, 0, $previous);
+	}
+
 	public static function forDate(Throwable $previous): self
 	{
-		return new self($previous->getMessage(), 0, $previous);
+		return new self($previous->getMessage(), $previous);
+	}
+
+	public static function forUnknownAlias(string $alias): self
+	{
+		return new self("This account alias does not exists: $alias");
+	}
+
+	public static function forDuplicateAlias(string $alias): self
+	{
+		return new self("This alias already exists: $alias");
+	}
+
+	public static function forMissingAccountKey(
+		string $key,
+		string|int $alias,
+	): self
+	{
+		return new self(sprintf('Key "%s" is required for alias "%s".', $key, $alias));
+	}
+
+	public static function forInternationalAccount(): self
+	{
+		return new self('Account must have format account[/code].');
+	}
+
+	public static function forNationalAccount(): self
+	{
+		return new self('Account must have format [prefix-]account[/code].');
+	}
+
+	public static function forAccountLength(): self
+	{
+		return new self('Account max length is 16 chars.');
+	}
+
+	public static function forBankCode(): self
+	{
+		return new self('Code must have 4 chars length.');
+	}
+
+	public static function forAmount(): self
+	{
+		return new self('Amount must by positive number.');
+	}
+
+	public static function forCurrency(): self
+	{
+		return new self('Currency code must match ISO 4217.');
+	}
+
+	public static function forCountry(): self
+	{
+		return new self('Look at to manual for country code section 6.3.3.');
+	}
+
+	public static function forMissingContent(): self
+	{
+		return new self('Is supported only filepath or file content. Or missing payments.');
+	}
+
+	public static function forMissingProperty(
+		string $property,
+		string $method,
+	): self
+	{
+		return new self(sprintf('Missing property "%s" or method "%s" for set value.', $property, $method));
+	}
+
+	public static function forUnsupportedType(
+		string $value,
+		string $type,
+	): self
+	{
+		return new self(sprintf('Values "%s" does not have support type "%s".', $value, $type));
 	}
 
 	public static function check(
@@ -55,7 +137,7 @@ final class InvalidArgumentException extends PhpInvalidArgumentException
 	): string|int
 	{
 		if (!in_array($value, $list, true)) {
-			throw new InvalidArgumentException(sprintf('Value "%s" is not contained in list: [%s].', $value, implode(', ', $list)));
+			throw new self(sprintf('Value "%s" is not contained in list: [%s].', $value, implode(', ', $list)));
 		}
 
 		return $value;

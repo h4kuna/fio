@@ -56,7 +56,7 @@ abstract class Property implements Iterator
 	{
 		$this->amount = $amount;
 		if ($amount <= 0) {
-			throw new InvalidArgumentException('Amount must by positive number.');
+			throw InvalidArgumentException::forAmount();
 		}
 
 		return $this;
@@ -74,7 +74,7 @@ abstract class Property implements Iterator
 	{
 		$match = Strings::match($code, '/[a-z]{3}/i');
 		if ($match === null) {
-			throw new InvalidArgumentException('Currency code must match ISO 4217.');
+			throw InvalidArgumentException::forCurrency();
 		}
 		$this->currency = strtoupper($code);
 

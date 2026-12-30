@@ -3,7 +3,6 @@
 namespace h4kuna\Fio\Account;
 
 use h4kuna\Fio\Exception\InvalidArgumentException;
-use function sprintf;
 
 class AccountCollectionFactory
 {
@@ -16,9 +15,9 @@ class AccountCollectionFactory
 		$accountCollection = new AccountCollection();
 		foreach ($accounts as $alias => $info) {
 			if (!isset($info['token']) || $info['token'] === '') { /* @phpstan-ignore-line */
-				throw new InvalidArgumentException(sprintf('Key "token" is required for alias "%s".', $alias));
+				throw InvalidArgumentException::forMissingAccountKey('token', $alias);
 			} elseif (!isset($info['account']) || $info['account'] === '') { /* @phpstan-ignore-line */
-				throw new InvalidArgumentException(sprintf('Key "account" is required for alias "%s".', $alias));
+				throw InvalidArgumentException::forMissingAccountKey('account', $alias);
 			}
 			$accountCollection->addAccount((string) $alias, new FioAccount($info['account'], $info['token']));
 		}
