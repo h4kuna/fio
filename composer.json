@@ -18,7 +18,7 @@
     "ext-libxml": "*",
     "ext-xmlwriter": "*",
     "guzzlehttp/psr7": "^2.4 || ^3.0",
-    "h4kuna/dir": "^0.1.8",
+    "h4kuna/dir": "^0.1.8 || ^1.0",
     "nette/safe-stream": "^3.0",
     "nette/utils": "^3.2.11 || ^4.0.12",
     "psr/http-client": "^1.0",
