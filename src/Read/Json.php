@@ -7,9 +7,9 @@ use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use h4kuna\Fio\Utils\Fio;
 use Nette\Utils\Json as NetteJson;
 use Nette\Utils\JsonException;
+use Nette\Utils\Strings;
 use Psr\Http\Message\ResponseInterface;
 use stdClass;
-use function assert;
 use function sprintf;
 
 /* readonly */ class Json implements Reader
@@ -41,9 +41,13 @@ use function sprintf;
 		} catch (JsonException $e) {
 			throw new ServiceUnavailable(sprintf('%s: %s', $e->getMessage(), $content), 0, $e);
 		}
-		assert($json instanceof stdClass && $json->accountStatement instanceof stdClass);
 
-		return new TransactionList($json->accountStatement, $this->transactionFactory);
+		$accountStatement = $json instanceof stdClass ? $json->accountStatement ?? null : null;
+		if (!$accountStatement instanceof stdClass) {
+			throw new ServiceUnavailable(sprintf('Unexpected response, key "accountStatement" is missing: %s', Strings::truncate($content, 250)));
+		}
+
+		return new TransactionList($accountStatement, $this->transactionFactory);
 	}
 
 }
