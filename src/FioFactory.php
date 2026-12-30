@@ -40,7 +40,7 @@ final readonly class FioFactory
 
 
 	/**
-	 * @param array<array{token: string, account: string}> $accounts
+	 * @param array<array{token?: string|null, account?: string|null}> $accounts
 	 *
 	 * @throws InvalidStateException
 	 */

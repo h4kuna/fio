@@ -5,6 +5,7 @@ namespace h4kuna\Fio\Account;
 use h4kuna\Fio\Exception\InvalidArgumentException;
 use Nette\Utils\Strings;
 use Override;
+use function array_key_exists;
 use function strlen;
 use function substr;
 
@@ -72,7 +73,7 @@ final readonly class Bank
 		}
 
 		$bankCode = '';
-		if (isset($find['code']) && $find['code'] !== '') {
+		if (array_key_exists('code', $find) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 		}
 
@@ -93,14 +94,14 @@ final readonly class Bank
 
 		$account = $find['account'];
 		$prefix = $bankCode = '';
-		if (isset($find['code']) && $find['code'] !== '') {
+		if (array_key_exists('code', $find) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 			if (strlen($bankCode) !== 4) {
 				throw InvalidArgumentException::forBankCode();
 			}
 		}
 
-		if (isset($find['prefix']) && $find['prefix'] !== '') {
+		if (array_key_exists('prefix', $find) && $find['prefix'] !== '') {
 			$prefix = substr($find['prefix'], 0, -1);
 		}
 

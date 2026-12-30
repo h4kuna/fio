@@ -6,6 +6,7 @@ use h4kuna\Fio\Exception\ServiceUnavailableException;
 use Override;
 use SimpleXMLElement;
 use Throwable;
+use function array_key_exists;
 use function libxml_clear_errors;
 use function libxml_use_internal_errors;
 
@@ -88,7 +89,7 @@ class XMLResponse implements Response
 	private function getValue(string $path): string
 	{
 		$val = $this->getXml()->xpath($path . '/text()');
-		if ($val === false || !isset($val[0])) {
+		if ($val === false || $val === null || !array_key_exists(0, $val)) {
 			return '';
 		}
 
