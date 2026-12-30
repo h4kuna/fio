@@ -6,7 +6,7 @@ use Override;
 use SensitiveParameter;
 use Stringable;
 
-class FioAccount implements Stringable
+final readonly class FioAccount implements Stringable
 {
 
 	private Bank $account;

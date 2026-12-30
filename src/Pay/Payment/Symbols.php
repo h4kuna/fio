@@ -7,17 +7,17 @@ use h4kuna\Fio\Exception\InvalidArgumentException;
 trait Symbols
 {
 
-	protected string $ks = '';
+	private string $ks = '';
 
-	protected string $vs = '';
+	private string $vs = '';
 
-	protected string $ss = '';
+	private string $ss = '';
 
 
 	/**
 	 * @param string $ks - int is deprecated
 	 */
-	public function setConstantSymbol(int|string $ks): static
+	public function setConstantSymbol(int|string $ks): self
 	{
 		InvalidArgumentException::checkRange($ks, 9999);
 		$this->ks = (string) $ks;
@@ -28,7 +28,7 @@ trait Symbols
 	/**
 	 * @param string $vs - int is deprecated
 	 */
-	public function setVariableSymbol(int|string $vs): static
+	public function setVariableSymbol(int|string $vs): self
 	{
 		InvalidArgumentException::checkRange($vs, 9_999_999_999);
 		$this->vs = (string) $vs;
@@ -39,7 +39,7 @@ trait Symbols
 	/**
 	 * @param string $ss - int is deprecated
 	 */
-	public function setSpecificSymbol(int|string $ss): static
+	public function setSpecificSymbol(int|string $ss): self
 	{
 		InvalidArgumentException::checkRange($ss, 9_999_999_999);
 		$this->ss = (string) $ss;

@@ -8,7 +8,7 @@ use Override;
 use function strlen;
 use function substr;
 
-class Bank
+final readonly class Bank
 {
 
 	private function __construct(

@@ -27,6 +27,8 @@ The library has a new internal structure: [ApiClient](src/ApiClient.php) with on
 | `createReader()` with own `TransactionFactory` | `new FioFactory(..., transactionFactory: new MyTransactionFactory())` |
 | `createRequestBlockingService()` | `new FioFactory($accounts, new MyBlockingService())` |
 | `Utils\Queue` | [Http\FioClient](src/Http/FioClient.php), the number of attempts is always 3 |
+| own subclass of a payment, `Account\FioAccount` or `Account\Bank` | the classes are final, own payment implements the interface `Pay\Payment\Property` |
+| `Pay\Payment\Property` and `Pay\Payment\Foreign` as abstract classes | interfaces, `Property` extends `IteratorAggregate` instead of `Iterator` |
 | `Read\Reader`, `Read\Json` | `TransactionList::fromJson()` |
 | `TransactionFactory::backCompatibility()` | removed |
 | `Utils\Fio::getContents()`, `Utils\Fio::is32bitOS()` | removed |

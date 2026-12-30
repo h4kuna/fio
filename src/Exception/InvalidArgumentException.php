@@ -3,6 +3,7 @@
 namespace h4kuna\Fio\Exception;
 
 use InvalidArgumentException as PhpInvalidArgumentException;
+use Nette\Utils\Strings;
 use Throwable;
 use function implode;
 use function in_array;
@@ -10,6 +11,7 @@ use function intval;
 use function mb_strlen;
 use function sprintf;
 use function strlen;
+use function strtoupper;
 
 final class InvalidArgumentException extends PhpInvalidArgumentException
 {
@@ -65,17 +67,17 @@ final class InvalidArgumentException extends PhpInvalidArgumentException
 		return new self('Code must have 4 chars length.');
 	}
 
-	public static function forAmount(): self
+	private static function forAmount(): self
 	{
 		return new self('Amount must by positive number.');
 	}
 
-	public static function forCurrency(): self
+	private static function forCurrency(): self
 	{
 		return new self('Currency code must match ISO 4217.');
 	}
 
-	public static function forCountry(): self
+	private static function forCountry(): self
 	{
 		return new self('Look at to manual for country code section 6.3.3.');
 	}
@@ -111,6 +113,34 @@ final class InvalidArgumentException extends PhpInvalidArgumentException
 		}
 
 		return $text;
+	}
+
+	public static function checkAmount(float $amount): float
+	{
+		if ($amount <= 0) {
+			throw self::forAmount();
+		}
+
+		return $amount;
+	}
+
+	public static function checkCurrency(string $code): string
+	{
+		if (Strings::match($code, '/[a-z]{3}/i') === null) {
+			throw self::forCurrency();
+		}
+
+		return strtoupper($code);
+	}
+
+	public static function checkCountry(string $country): string
+	{
+		$country = strtoupper($country);
+		if (strlen($country) !== 2 && $country !== 'TCH') {
+			throw self::forCountry();
+		}
+
+		return $country;
 	}
 
 	public static function checkRange(

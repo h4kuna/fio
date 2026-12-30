@@ -4,10 +4,7 @@ namespace h4kuna\Fio\Pay;
 
 use h4kuna\Fio\Exception\LogicException;
 use h4kuna\Fio\Pay\Payment\Property;
-use Stringable;
 use XMLWriter;
-use function assert;
-use function is_scalar;
 
 class XMLFile
 {
@@ -21,14 +18,13 @@ class XMLFile
 		$elements = $data->getExpectedProperty();
 		$xml->startElement($data->getStartXmlElement());
 		foreach ($data as $node => $value) {
-			if ($value === false || $value === null || $value === '' || $value === 0 || $value === 0.0) {
+			if ($value === '' || $value === 0 || $value === 0.0) {
 				if ($elements[$node] === false) {
 					continue;
 				}
 				$value = '';
 			}
 
-			assert(is_scalar($value) || $value instanceof Stringable);
 			$xml->startElement($node);
 			$xml->text((string) $value);
 			$xml->endElement();
