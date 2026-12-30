@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay;
 
-use h4kuna\Fio\Exceptions\LogicException;
+use h4kuna\Fio\Exception\LogicException;
 use h4kuna\Fio\Pay\Payment\Property;
 use Stringable;
 use XMLWriter;

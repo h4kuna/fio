@@ -3,8 +3,8 @@
 namespace h4kuna\Fio\Tests\Unit;
 
 use GuzzleHttp\Psr7\Response;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\FioPay;
 use h4kuna\Fio\Tests\Fixtures\Data;
 use h4kuna\Fio\Tests\Fixtures\Factory;
@@ -56,7 +56,7 @@ final class FioPayTest extends TestCase
 
 	public function testNoPayments(): void
 	{
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->fioPay->send();
 	}
 
@@ -65,7 +65,7 @@ final class FioPayTest extends TestCase
 		$this->fioPay->createNational(200, '9865/0123');
 		$this->fioPay->getXml();
 
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->fioPay->send();
 	}
 
@@ -94,7 +94,7 @@ final class FioPayTest extends TestCase
 
 	public function testUnsupportedFile(): void
 	{
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->fioPay->send('/path/to/file.txt');
 	}
 
@@ -115,7 +115,7 @@ final class FioPayTest extends TestCase
 		$fioPay = Factory::create(new HttpClient(new Response(body: '<html><br></html>')))->createFioPay();
 		$fioPay->createNational(200, '9865/0123');
 
-		$this->expectExceptionObject(ServiceUnavailable::forClientError('Response is not valid XML: <html><br></html>', 0));
+		$this->expectExceptionObject(ServiceUnavailableException::forClientError('Response is not valid XML: <html><br></html>', 0));
 		$fioPay->send();
 	}
 

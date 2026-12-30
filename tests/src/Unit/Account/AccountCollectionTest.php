@@ -5,8 +5,8 @@ namespace h4kuna\Fio\Tests\Unit\Account;
 use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Account\FioAccount;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\LogicException;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\LogicException;
 use PHPUnit\Framework\TestCase;
 use function count;
 use function iterator_to_array;
@@ -32,7 +32,7 @@ final class AccountCollectionTest extends TestCase
 		$account1 = new FioAccount('323536', 'foo');
 		$accounts = new AccountCollection();
 		$accounts->addAccount('foo', $account1);
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$accounts->account('bar');
 	}
 
@@ -74,13 +74,13 @@ final class AccountCollectionTest extends TestCase
 		$account2 = new FioAccount('978654', 'bar');
 		$accounts = new AccountCollection();
 		$accounts->addAccount('foo', $account1);
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$accounts->addAccount('foo', $account2);
 	}
 
 	public function testAccountCollectionFactoryThrowAccount(): void
 	{
-		$this->expectExceptionObject(new InvalidArgument('Key "account" is required for alias "foo".'));
+		$this->expectExceptionObject(new InvalidArgumentException('Key "account" is required for alias "foo".'));
 		/** @phpstan-ignore-next-line */
 		AccountCollectionFactory::create([
 			'foo' => [
@@ -91,7 +91,7 @@ final class AccountCollectionTest extends TestCase
 
 	public function testAccountCollectionFactoryThrowToken(): void
 	{
-		$this->expectExceptionObject(new InvalidArgument('Key "token" is required for alias "foo".'));
+		$this->expectExceptionObject(new InvalidArgumentException('Key "token" is required for alias "foo".'));
 		/** @phpstan-ignore-next-line */
 		AccountCollectionFactory::create([
 			'foo' => [

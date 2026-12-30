@@ -4,8 +4,8 @@ namespace h4kuna\Fio\Read;
 
 use Countable;
 use Generator;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use IteratorAggregate;
 use Nette\Utils\Json;
 use Nette\Utils\JsonException;
@@ -35,7 +35,7 @@ final class TransactionList implements Countable, IteratorAggregate
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public static function fromJson(
 		string $content,
@@ -45,21 +45,21 @@ final class TransactionList implements Countable, IteratorAggregate
 		try {
 			$json = Json::decode($content);
 		} catch (JsonException $e) {
-			throw ServiceUnavailable::forInvalidJson($content, $e);
+			throw ServiceUnavailableException::forInvalidJson($content, $e);
 		}
 
 		if (!$json instanceof stdClass) {
-			throw ServiceUnavailable::forMissingStatement($content);
+			throw ServiceUnavailableException::forMissingStatement($content);
 		}
 
 		$statement = $json->accountStatement ?? null;
 		if (!$statement instanceof stdClass) {
-			throw ServiceUnavailable::forMissingStatement($content);
+			throw ServiceUnavailableException::forMissingStatement($content);
 		}
 
 		$info = $statement->info ?? null;
 		if (!$info instanceof stdClass) {
-			throw ServiceUnavailable::forInvalidValue('info');
+			throw ServiceUnavailableException::forInvalidValue('info');
 		}
 
 		return new self(Info::fromResponse($info), self::extractTransactions($statement), $transactionFactory);
@@ -71,7 +71,7 @@ final class TransactionList implements Countable, IteratorAggregate
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	#[Override]
 	public function getIterator(): Generator
@@ -83,7 +83,7 @@ final class TransactionList implements Countable, IteratorAggregate
 			}
 
 			if (!$item instanceof stdClass) {
-				throw ServiceUnavailable::forInvalidValue('transaction');
+				throw ServiceUnavailableException::forInvalidValue('transaction');
 			}
 			yield $k => $this->transactionFactory->create($item);
 		}
@@ -98,7 +98,7 @@ final class TransactionList implements Countable, IteratorAggregate
 	/**
 	 * @return array<string, mixed>
 	 *
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public function __serialize(): array
 	{
@@ -120,14 +120,14 @@ final class TransactionList implements Countable, IteratorAggregate
 	/**
 	 * @param array<string, mixed> $data
 	 *
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	public function __unserialize(array $data): void
 	{
 		$info = $data['info'] ?? null;
 		$transactions = $data['transactions'] ?? null;
 		if (!$info instanceof Info || is_array($transactions) === false) {
-			throw InvalidState::forSerializedList();
+			throw InvalidStateException::forSerializedList();
 		}
 
 		$this->info = $info;
@@ -138,7 +138,7 @@ final class TransactionList implements Countable, IteratorAggregate
 	/**
 	 * @return array<int|string, mixed>
 	 *
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function extractTransactions(stdClass $statement): array
 	{
@@ -148,12 +148,12 @@ final class TransactionList implements Countable, IteratorAggregate
 		}
 
 		if (!$transactionList instanceof stdClass) {
-			throw ServiceUnavailable::forInvalidValue('transactionList');
+			throw ServiceUnavailableException::forInvalidValue('transactionList');
 		}
 
 		$transactions = $transactionList->transaction ?? [];
 		if (is_array($transactions) === false) {
-			throw ServiceUnavailable::forInvalidValue('transaction');
+			throw ServiceUnavailableException::forInvalidValue('transaction');
 		}
 
 		return $transactions;

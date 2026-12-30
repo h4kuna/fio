@@ -1,12 +1,12 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
 use Nette\Utils\Strings;
 use Throwable;
 use function sprintf;
 
-class ServiceUnavailable extends RuntimeException
+class ServiceUnavailableException extends RuntimeException
 {
 
 	private const int MaxContentLength = 250;

@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay\Payment;
 
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use Override;
 
 class National extends Property
@@ -25,14 +25,14 @@ class National extends Property
 
 	public function setPaymentType(int $type): static
 	{
-		$this->paymentType = InvalidArgument::checkIsInList($type, self::TYPES_PAYMENT);
+		$this->paymentType = InvalidArgumentException::checkIsInList($type, self::TYPES_PAYMENT);
 
 		return $this;
 	}
 
 	public function setMessage(string $message): static
 	{
-		$this->messageForRecipient = InvalidArgument::check($message, 140);
+		$this->messageForRecipient = InvalidArgumentException::check($message, 140);
 
 		return $this;
 	}

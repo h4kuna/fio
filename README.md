@@ -171,19 +171,19 @@ $fioFactory = new Fio\FioFactory($accounts, transactionFactory: new MyTransactio
 
 ## Errors
 
-All exceptions are in the namespace `h4kuna\Fio\Exceptions`. Catch `RuntimeException`, it is the parent of every error which can happen at runtime:
+All exceptions are in the namespace `h4kuna\Fio\Exception`. Catch `RuntimeException`, it is the parent of every error which can happen at runtime:
 
-- `ServiceUnavailable` - the bank does not respond or the response is unexpected
-- `LowAuthorization` - extends `ServiceUnavailable`, HTTP status 422, old movements must be allowed in the internet banking first
-- `QueueLimit` - the bank refused the request three times because of too many requests
-- `InvalidState` - for example the temp directory is not writable
+- `ServiceUnavailableException` - the bank does not respond or the response is unexpected
+- `LowAuthorizationException` - extends `ServiceUnavailableException`, HTTP status 422, old movements must be allowed in the internet banking first
+- `QueueLimitException` - the bank refused the request three times because of too many requests
+- `InvalidStateException` - for example the temp directory is not writable
 
 Do not catch these, fix the code or the configuration:
 
-- `InvalidArgument` - a wrong value, for example an invalid account number or an unknown account alias
+- `InvalidArgumentException` - a wrong value, for example an invalid account number or an unknown account alias
 - `LogicException` - no account or no payment is defined, or Guzzle is not installed and you did not pass your own client
 
-> If `send()` throws `ServiceUnavailable`, the payment may have been accepted. Check the internet banking before you send it again.
+> If `send()` throws `ServiceUnavailableException`, the payment may have been accepted. Check the internet banking before you send it again.
 
 ## Payment (writing)
 

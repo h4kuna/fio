@@ -4,7 +4,7 @@ namespace h4kuna\Fio\Pay\Payment;
 
 use DateTimeInterface;
 use h4kuna\Fio\Account\FioAccount;
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use h4kuna\Fio\Utils\Fio;
 use Iterator;
 use Nette\Utils\Strings;
@@ -56,7 +56,7 @@ abstract class Property implements Iterator
 	{
 		$this->amount = $amount;
 		if ($amount <= 0) {
-			throw new InvalidArgument('Amount must by positive number.');
+			throw new InvalidArgumentException('Amount must by positive number.');
 		}
 
 		return $this;
@@ -74,7 +74,7 @@ abstract class Property implements Iterator
 	{
 		$match = Strings::match($code, '/[a-z]{3}/i');
 		if ($match === null) {
-			throw new InvalidArgument('Currency code must match ISO 4217.');
+			throw new InvalidArgumentException('Currency code must match ISO 4217.');
 		}
 		$this->currency = strtoupper($code);
 
@@ -83,7 +83,7 @@ abstract class Property implements Iterator
 
 	public function setMyComment(string $comment): static
 	{
-		$this->comment = InvalidArgument::check($comment, 255);
+		$this->comment = InvalidArgumentException::check($comment, 255);
 
 		return $this;
 	}
@@ -97,7 +97,7 @@ abstract class Property implements Iterator
 
 	public function setPaymentReason(int $code): static
 	{
-		InvalidArgument::checkRange($code, 999);
+		InvalidArgumentException::checkRange($code, 999);
 		$this->paymentReason = $code;
 
 		return $this;

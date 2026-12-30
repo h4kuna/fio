@@ -4,9 +4,9 @@ namespace h4kuna\Fio\Tests\Unit;
 
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Response;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Read\Transaction;
 use h4kuna\Fio\Read\TransactionList;
 use h4kuna\Fio\Tests\Fixtures\Data;
@@ -126,7 +126,7 @@ final class FioReadTest extends TestCase
 	{
 		$fioRead = Factory::create(new HttpClient())->createFioRead();
 
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		$fioRead->movements('foo');
 	}
 
@@ -146,7 +146,7 @@ final class FioReadTest extends TestCase
 	{
 		$class = TransactionList::class;
 
-		$this->expectException(InvalidState::class);
+		$this->expectException(InvalidStateException::class);
 		unserialize('O:' . strlen($class) . ":\"$class\":2:{s:4:\"info\";O:8:\"stdClass\":0:{}s:12:\"transactions\";a:0:{}}");
 	}
 
@@ -201,7 +201,7 @@ final class FioReadTest extends TestCase
 	{
 		$fioRead = Factory::create(new HttpClient(new Response(body: $body)))->createFioRead();
 
-		$this->expectException(ServiceUnavailable::class);
+		$this->expectException(ServiceUnavailableException::class);
 		iterator_to_array($fioRead->movements());
 	}
 

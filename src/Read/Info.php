@@ -3,7 +3,7 @@
 namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Utils\Fio;
 use stdClass;
 use function is_float;
@@ -33,7 +33,7 @@ final readonly class Info
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public static function fromResponse(stdClass $info): self
 	{
@@ -56,7 +56,7 @@ final readonly class Info
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function string(
 		stdClass $info,
@@ -65,14 +65,14 @@ final readonly class Info
 	{
 		$value = $info->$name ?? null;
 		if (is_string($value) === false) {
-			throw ServiceUnavailable::forInvalidValue($name);
+			throw ServiceUnavailableException::forInvalidValue($name);
 		}
 
 		return $value;
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function float(
 		stdClass $info,
@@ -88,11 +88,11 @@ final readonly class Info
 			return (float) $value;
 		}
 
-		throw ServiceUnavailable::forInvalidValue($name);
+		throw ServiceUnavailableException::forInvalidValue($name);
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function int(
 		stdClass $info,
@@ -104,11 +104,11 @@ final readonly class Info
 			return $value;
 		}
 
-		throw ServiceUnavailable::forInvalidValue($name);
+		throw ServiceUnavailableException::forInvalidValue($name);
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function date(
 		stdClass $info,
@@ -121,7 +121,7 @@ final readonly class Info
 		}
 
 		if (is_string($value) === false) {
-			throw ServiceUnavailable::forInvalidValue($name);
+			throw ServiceUnavailableException::forInvalidValue($name);
 		}
 
 		return Fio::toDate($value);

@@ -10,8 +10,8 @@ use h4kuna\Dir\TempDir;
 use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\LogicException;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LogicException;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Pay\XMLFile;
 use h4kuna\Fio\Read\TransactionFactory;
@@ -42,7 +42,7 @@ final readonly class FioFactory
 	/**
 	 * @param array<array{token: string, account: string}> $accounts
 	 *
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	public function __construct(
 		array $accounts,
@@ -74,7 +74,7 @@ final readonly class FioFactory
 	}
 
 	/**
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	private static function createRequestBlockingService(string|Dir $temp): RequestBlockingServiceContract
 	{
@@ -83,7 +83,7 @@ final readonly class FioFactory
 
 			return new FileRequestBlockingService($dir->create());
 		} catch (IOException $e) {
-			throw InvalidState::fromException($e);
+			throw InvalidStateException::fromException($e);
 		}
 	}
 

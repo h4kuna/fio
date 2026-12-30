@@ -3,8 +3,8 @@
 namespace h4kuna\Fio\Read;
 
 use DateTimeImmutable;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Utils\Fio;
 use ReflectionAttribute;
 use ReflectionClass;
@@ -30,7 +30,7 @@ class TransactionFactory
 
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public function create(stdClass $source): object
 	{
@@ -55,7 +55,7 @@ class TransactionFactory
 			} elseif (property_exists($transaction, $propertyName)) {
 				$transaction->$propertyName = $this->castValue($value, $type);
 			} else {
-				throw new InvalidArgument(sprintf('Missing property "%s" or method "%s" for set value.', $propertyName, $method));
+				throw new InvalidArgumentException(sprintf('Missing property "%s" or method "%s" for set value.', $propertyName, $method));
 			}
 		}
 
@@ -91,7 +91,7 @@ class TransactionFactory
 	/**
 	 * @return scalar|null
 	 *
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function columnValue(
 		stdClass $source,
@@ -105,7 +105,7 @@ class TransactionFactory
 
 		$value = $data->value;
 		if (!is_scalar($value)) {
-			throw ServiceUnavailable::forInvalidValue($column);
+			throw ServiceUnavailableException::forInvalidValue($column);
 		}
 
 		return $value;
@@ -114,7 +114,7 @@ class TransactionFactory
 	/**
 	 * @param scalar|null $value
 	 *
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private function castValue(
 		$value,
@@ -141,14 +141,14 @@ class TransactionFactory
 	/**
 	 * @param scalar|null $value
 	 *
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	protected function customFormat(
 		$value,
 		ReflectionNamedType $type,
 	): mixed
 	{
-		throw new InvalidArgument(sprintf('Values "%s" does not have support type "%s".', strval($value), $type->getName()));
+		throw new InvalidArgumentException(sprintf('Values "%s" does not have support type "%s".', strval($value), $type->getName()));
 	}
 
 }

@@ -13,7 +13,7 @@ parameters:
 		implicitThrows: false
 		checkedExceptionClasses:
 			- h4kuna\Dir\Exceptions\IOException
-			- h4kuna\Fio\Exceptions\RuntimeException
+			- h4kuna\Fio\Exception\RuntimeException
 			- Psr\Http\Client\ClientExceptionInterface
 	ignoreErrors:
 		- # @throws is not needed in tests

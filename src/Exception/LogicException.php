@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
 use LogicException as PhpLogicException;
 

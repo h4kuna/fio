@@ -4,8 +4,8 @@ namespace h4kuna\Fio\Account;
 
 use ArrayIterator;
 use Countable;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\LogicException;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\LogicException;
 use IteratorAggregate;
 use Override;
 use function count;
@@ -37,7 +37,7 @@ class AccountCollection implements Countable, IteratorAggregate
 		if (isset($this->accounts[$alias])) {
 			return $this->accounts[$alias];
 		}
-		throw new InvalidArgument('This account alias does not exists: ' . $alias);
+		throw new InvalidArgumentException('This account alias does not exists: ' . $alias);
 	}
 
 	private function getDefault(): FioAccount
@@ -55,7 +55,7 @@ class AccountCollection implements Countable, IteratorAggregate
 	): AccountCollection
 	{
 		if (isset($this->accounts[$alias])) {
-			throw new InvalidArgument('This alias already exists: ' . $alias);
+			throw new InvalidArgumentException('This alias already exists: ' . $alias);
 		}
 
 		$this->accounts[$alias] = $account;

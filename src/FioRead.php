@@ -4,10 +4,10 @@ namespace h4kuna\Fio;
 
 use DateTimeInterface;
 use h4kuna\Fio\Account\FioAccount;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\LowAuthorization;
-use h4kuna\Fio\Exceptions\QueueLimit;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LowAuthorizationException;
+use h4kuna\Fio\Exception\QueueLimitException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Read\TransactionList;
 use function date;
 
@@ -27,10 +27,10 @@ class FioRead
 	/**
 	 * Movements in date range.
 	 *
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function movements(
 		int|string|DateTimeInterface $from = '-1 week',
@@ -46,10 +46,10 @@ class FioRead
 	 * @param int $moveId number of the statement
 	 * @param int $year format YYYY, 0 is current
 	 *
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function movementId(
 		int $moveId,
@@ -66,10 +66,10 @@ class FioRead
 	/**
 	 * Last movements from last breakpoint.
 	 *
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function lastDownload(): TransactionList
 	{
@@ -79,10 +79,10 @@ class FioRead
 	/**
 	 * Set break point to id.
 	 *
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function setLastId(int $moveId): void
 	{
@@ -92,10 +92,10 @@ class FioRead
 	/**
 	 * Set breakpoint to date.
 	 *
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function setLastDate(int|string|DateTimeInterface $date): void
 	{

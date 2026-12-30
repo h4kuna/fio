@@ -5,8 +5,8 @@ namespace h4kuna\Fio\Utils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use h4kuna\Fio\Exceptions\InvalidArgument;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidArgumentException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use Nette\Utils\DateTime;
 use Throwable;
 
@@ -32,12 +32,12 @@ final class Fio
 		try {
 			return DateTime::from($date)->format($format);
 		} catch (Throwable $e) {
-			throw InvalidArgument::forDate($e);
+			throw InvalidArgumentException::forDate($e);
 		}
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public static function toDate(string $value): DateTimeImmutable
 	{
@@ -48,7 +48,7 @@ final class Fio
 
 		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('Europe/Prague'));
 		if ($date === false) {
-			throw ServiceUnavailable::forInvalidDate($value);
+			throw ServiceUnavailableException::forInvalidDate($value);
 		}
 
 		return $date;

@@ -41,7 +41,10 @@
   "autoload": {
     "psr-4": {
       "h4kuna\\Fio\\": "src"
-    }
+    },
+    "files": [
+      "src/alias.php"
+    ]
   },
   "autoload-dev": {
     "psr-4": {

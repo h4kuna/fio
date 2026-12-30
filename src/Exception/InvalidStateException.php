@@ -1,10 +1,10 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
 use Throwable;
 
-final class InvalidState extends RuntimeException
+final class InvalidStateException extends RuntimeException
 {
 
 	public static function forLockFile(string $path): self

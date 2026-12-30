@@ -4,7 +4,7 @@ namespace h4kuna\Fio\Utils;
 
 use GuzzleHttp\Psr7\MultipartStream;
 use GuzzleHttp\Psr7\Utils;
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exception\InvalidStateException;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -34,7 +34,7 @@ class FioRequestFactory
 	 * @param array{token: string, type: string, lng?: string} $params
 	 * @param string $content string is filepath or content
 	 *
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	public function post(
 		string $uri,
@@ -57,7 +57,7 @@ class FioRequestFactory
 
 			$multipart = $this->createMultiPart($filename, $stream, $params);
 		} catch (RuntimeException $e) {
-			throw InvalidState::fromException($e);
+			throw InvalidStateException::fromException($e);
 		}
 
 		return $request->withHeader('Content-Type', 'multipart/form-data; boundary=' . $multipart->getBoundary())

@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Tests\Unit;
 
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exception\InvalidStateException;
 use h4kuna\Fio\FioFactory;
 use PHPUnit\Framework\TestCase;
 use function sys_get_temp_dir;
@@ -24,7 +24,7 @@ final class FioFactoryTest extends TestCase
 	{
 		$file = (string) tempnam(sys_get_temp_dir(), 'fio');
 
-		$this->expectException(InvalidState::class);
+		$this->expectException(InvalidStateException::class);
 		new FioFactory([], "$file/foo");
 	}
 

@@ -1,10 +1,10 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
 use function sprintf;
 
-final class QueueLimit extends RuntimeException
+final class QueueLimitException extends RuntimeException
 {
 
 	public static function forAttempts(int $attempts): self

@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Account;
 
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use Nette\Utils\Strings;
 use Override;
 use function strlen;
@@ -68,7 +68,7 @@ class Bank
 		/** @var ?array{account: string, code?: string} $find */
 		$find = Strings::match($account, '~^(?P<account>[a-z0-9]{1,34})(?P<code>/[a-z0-9]{11})?$~i');
 		if ($find === null) {
-			throw new InvalidArgument('Account must have format account[/code].');
+			throw new InvalidArgumentException('Account must have format account[/code].');
 		}
 
 		$bankCode = '';
@@ -84,11 +84,11 @@ class Bank
 		/** @var ?array{account: string, code?: string, prefix?: string} $find */
 		$find = Strings::match($account, '~^(?P<prefix>\d+-)?(?P<account>\d+)(?P<code>/\d+)?$~');
 		if ($find === null) {
-			throw new InvalidArgument('Account must have format [prefix-]account[/code].');
+			throw new InvalidArgumentException('Account must have format [prefix-]account[/code].');
 		}
 
 		if (strlen($find['account']) > 16) {
-			throw new InvalidArgument('Account max length is 16 chars.');
+			throw new InvalidArgumentException('Account max length is 16 chars.');
 		}
 
 		$account = $find['account'];
@@ -96,7 +96,7 @@ class Bank
 		if (isset($find['code']) && $find['code'] !== '') {
 			$bankCode = substr($find['code'], 1);
 			if (strlen($bankCode) !== 4) {
-				throw new InvalidArgument('Code must have 4 chars length.');
+				throw new InvalidArgumentException('Code must have 4 chars length.');
 			}
 		}
 

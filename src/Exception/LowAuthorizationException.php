@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
-final class LowAuthorization extends ServiceUnavailable
+final class LowAuthorizationException extends ServiceUnavailableException
 {
 
 	public static function forContent(

@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay\Payment;
 
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 
 trait Symbols
 {
@@ -19,7 +19,7 @@ trait Symbols
 	 */
 	public function setConstantSymbol(int|string $ks): static
 	{
-		InvalidArgument::checkRange($ks, 9999);
+		InvalidArgumentException::checkRange($ks, 9999);
 		$this->ks = (string) $ks;
 
 		return $this;
@@ -30,7 +30,7 @@ trait Symbols
 	 */
 	public function setVariableSymbol(int|string $vs): static
 	{
-		InvalidArgument::checkRange($vs, 9_999_999_999);
+		InvalidArgumentException::checkRange($vs, 9_999_999_999);
 		$this->vs = (string) $vs;
 
 		return $this;
@@ -41,7 +41,7 @@ trait Symbols
 	 */
 	public function setSpecificSymbol(int|string $ss): static
 	{
-		InvalidArgument::checkRange($ss, 9_999_999_999);
+		InvalidArgumentException::checkRange($ss, 9_999_999_999);
 		$this->ss = (string) $ss;
 
 		return $this;

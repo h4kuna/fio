@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay\Payment;
 
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use Override;
 
 class International extends Foreign
@@ -29,18 +29,18 @@ class International extends Foreign
 	/**
 	 * Section in manual 6.3.4.
 	 *
-	 * @throws InvalidArgument
+	 * @throws InvalidArgumentException
 	 */
 	public function setDetailsOfCharges(int $type): static
 	{
-		$this->detailsOfCharges = InvalidArgument::checkIsInList($type, self::TYPES_CHARGES);
+		$this->detailsOfCharges = InvalidArgumentException::checkIsInList($type, self::TYPES_CHARGES);
 
 		return $this;
 	}
 
 	public function setRemittanceInfo4(string $info): static
 	{
-		$this->remittanceInfo4 = InvalidArgument::check($info, 35);
+		$this->remittanceInfo4 = InvalidArgumentException::check($info, 35);
 
 		return $this;
 	}

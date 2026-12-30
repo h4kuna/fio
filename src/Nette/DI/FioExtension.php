@@ -9,7 +9,7 @@ use h4kuna\Fio\Account\AccountCollection;
 use h4kuna\Fio\Account\AccountCollectionFactory;
 use h4kuna\Fio\ApiClient;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\LogicException;
+use h4kuna\Fio\Exception\LogicException;
 use h4kuna\Fio\FioFactory as CoreFioFactory;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Nette\FioFactory;

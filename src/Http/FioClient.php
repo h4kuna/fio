@@ -3,10 +3,10 @@
 namespace h4kuna\Fio\Http;
 
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\LowAuthorization;
-use h4kuna\Fio\Exceptions\QueueLimit;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LowAuthorizationException;
+use h4kuna\Fio\Exception\QueueLimitException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Pay\XMLResponse;
 use h4kuna\Fio\Utils\Fio;
 use h4kuna\Fio\Utils\FioRequestFactory;
@@ -41,10 +41,10 @@ final readonly class FioClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function get(
 		#[SensitiveParameter]
@@ -56,7 +56,7 @@ final readonly class FioClient
 		$content = self::getContents($response);
 
 		if ($response->getStatusCode() === self::StatusLowAuthorization) {
-			throw LowAuthorization::forContent($content, self::StatusLowAuthorization);
+			throw LowAuthorizationException::forContent($content, self::StatusLowAuthorization);
 		}
 
 		if (self::isSuccess($response) === false) {
@@ -65,7 +65,7 @@ final readonly class FioClient
 
 		if (self::isXml($response)) { // the bank reports an error by xml with the status 200
 			$xmlResponse = new XMLResponse($content);
-			throw ServiceUnavailable::forBankError($xmlResponse->status(), $xmlResponse->code());
+			throw ServiceUnavailableException::forBankError($xmlResponse->status(), $xmlResponse->code());
 		}
 
 		return $content;
@@ -75,9 +75,9 @@ final readonly class FioClient
 	 * @param array{token: string, type: string, lng: string} $params
 	 * @param string $content filepath or content
 	 *
-	 * @throws InvalidState
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function post(
 		#[SensitiveParameter]
@@ -99,9 +99,9 @@ final readonly class FioClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	private function send(
 		#[SensitiveParameter]
@@ -116,7 +116,7 @@ final readonly class FioClient
 				$response = $this->requestBlockingService->synchronize($token, fn (): ?ResponseInterface => $this->sendOnce($request));
 			} catch (ClientExceptionInterface $e) {
 				// the url contains the token, do not keep the previous exception
-				throw ServiceUnavailable::forClientError(self::hideToken($token, $e->getMessage()), $e->getCode());
+				throw ServiceUnavailableException::forClientError(self::hideToken($token, $e->getMessage()), $e->getCode());
 			}
 
 			if ($response !== null) {
@@ -128,12 +128,12 @@ final readonly class FioClient
 			}
 		}
 
-		throw QueueLimit::forAttempts(self::MaxAttempts);
+		throw QueueLimitException::forAttempts(self::MaxAttempts);
 	}
 
 	/**
 	 * @throws ClientExceptionInterface
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	private function sendOnce(RequestInterface $request): ?ResponseInterface
 	{
@@ -142,7 +142,7 @@ final readonly class FioClient
 			try {
 				$body->rewind(); // the previous attempt read it
 			} catch (RuntimeException $e) {
-				throw InvalidState::fromException($e);
+				throw InvalidStateException::fromException($e);
 			}
 		}
 
@@ -155,7 +155,7 @@ final readonly class FioClient
 	}
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	private static function getContents(ResponseInterface $response): string
 	{
@@ -167,7 +167,7 @@ final readonly class FioClient
 
 			return $body->getContents();
 		} catch (RuntimeException $e) {
-			throw ServiceUnavailable::fromException($e);
+			throw ServiceUnavailableException::fromException($e);
 		}
 	}
 
@@ -176,9 +176,9 @@ final readonly class FioClient
 		#[SensitiveParameter]
 		string $token,
 		string $content,
-	): ServiceUnavailable
+	): ServiceUnavailableException
 	{
-		return ServiceUnavailable::forStatusCode(
+		return ServiceUnavailableException::forStatusCode(
 			$response->getStatusCode(),
 			$response->getReasonPhrase(),
 			self::hideToken($token, $content),

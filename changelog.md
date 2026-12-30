@@ -9,13 +9,14 @@ The library has a new internal structure: [ApiClient](src/ApiClient.php) with on
 - **BC break:** 64-bit PHP 8.3 is required
 - **BC break:** `TransactionList::getInfo()` returns [Info](src/Read/Info.php) instead of `stdClass`, the names of the properties are the same, `openingBalance` and `closingBalance` are always `float`
 - **BC break:** removed deprecated `Transaction::$volume`, use `$amount`
-- **BC break:** `TransactionList` serialized by v3 can not be unserialized, `InvalidState` is thrown
+- **BC break:** `TransactionList` serialized by v3 can not be unserialized, `InvalidStateException` is thrown
 - **BC break:** `FioRead::setLastId()` and `FioRead::setLastDate()` do not return the response
-- `ServiceUnavailable` is thrown for every unexpected response, also for HTTP status 3xx and 4xx, the message contains the beginning of the response
+- `ServiceUnavailableException` is thrown for every unexpected response, also for HTTP status 3xx and 4xx, the message contains the beginning of the response
 - the built-in Guzzle client has a timeout: 5 seconds for the connection and 60 seconds for the whole request, your own client keeps its settings
-- **BC break:** `Exceptions\LogicException` is thrown for mistakes in the code or the configuration, it replaces `MissingDependency`, and `InvalidState` if no account or no payment is defined
-- all exceptions to catch have the parent `Exceptions\RuntimeException`
-- an invalid date in a parameter throws `InvalidArgument`
+- **BC break:** `Exception\LogicException` is thrown for mistakes in the code or the configuration, it replaces `MissingDependency`, and `InvalidStateException` if no account or no payment is defined
+- exceptions are renamed, e.g. `Exceptions\ServiceUnavailable` to `Exception\ServiceUnavailableException`, the old names are deprecated and still work, see [alias.php](src/alias.php)
+- all exceptions to catch have the parent `Exception\RuntimeException`
+- an invalid date in a parameter throws `InvalidArgumentException`
 - requests with different short tokens do not wait for each other
 
 **Do you extend the classes or create them yourself?**
@@ -29,7 +30,7 @@ The library has a new internal structure: [ApiClient](src/ApiClient.php) with on
 | `Read\Reader`, `Read\Json` | `TransactionList::fromJson()` |
 | `TransactionFactory::backCompatibility()` | removed |
 | `Utils\Fio::getContents()`, `Utils\Fio::is32bitOS()` | removed |
-| `new ServiceUnavailable()` and other exceptions | named constructors, e.g. `ServiceUnavailable::forStatusCode()` |
+| `new ServiceUnavailable()` and other exceptions | named constructors, e.g. `ServiceUnavailableException::forStatusCode()` |
 
 **Nette:** the extension from `h4kuna/fio-nette` is a part of this package, see [how to upgrade](src/Nette/README.md#upgrade-from-h4kunafio-nette).
 

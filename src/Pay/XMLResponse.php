@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Pay;
 
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use Override;
 use SimpleXMLElement;
 use Throwable;
@@ -16,7 +16,7 @@ class XMLResponse implements Response
 
 
 	/**
-	 * @throws ServiceUnavailable
+	 * @throws ServiceUnavailableException
 	 */
 	public function __construct(string $xml)
 	{
@@ -24,7 +24,7 @@ class XMLResponse implements Response
 		try {
 			$this->xml = new SimpleXMLElement($xml);
 		} catch (Throwable $e) {
-			throw ServiceUnavailable::forInvalidXml($xml, $e);
+			throw ServiceUnavailableException::forInvalidXml($xml, $e);
 		} finally {
 			libxml_clear_errors();
 			libxml_use_internal_errors($useErrors);

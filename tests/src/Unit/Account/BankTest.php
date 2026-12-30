@@ -3,7 +3,7 @@
 namespace h4kuna\Fio\Tests\Unit\Account;
 
 use h4kuna\Fio\Account\Bank;
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -65,7 +65,7 @@ final class BankTest extends TestCase
 
 	public function testEuroThrowBadAccount(): void
 	{
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		Bank::createInternational('EE1237456717-9355096');
 	}
 
@@ -88,7 +88,7 @@ final class BankTest extends TestCase
 	#[DataProvider('provideBadAccount')]
 	public function testBadAccount(string $account): void
 	{
-		$this->expectException(InvalidArgument::class);
+		$this->expectException(InvalidArgumentException::class);
 		Bank::createNational($account);
 	}
 

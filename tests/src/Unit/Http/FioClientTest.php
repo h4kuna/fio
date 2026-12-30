@@ -6,9 +6,9 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
-use h4kuna\Fio\Exceptions\LowAuthorization;
-use h4kuna\Fio\Exceptions\QueueLimit;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\LowAuthorizationException;
+use h4kuna\Fio\Exception\QueueLimitException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Tests\Fixtures\Data;
 use h4kuna\Fio\Tests\Fixtures\Factory;
@@ -51,13 +51,13 @@ final class FioClientTest extends TestCase
 		int $code,
 	): void
 	{
-		$this->expectExceptionObject(ServiceUnavailable::forClientError($message, $code));
+		$this->expectExceptionObject(ServiceUnavailableException::forClientError($message, $code));
 		self::create(new HttpClient($response))->get(Factory::Token, 'foo');
 	}
 
 	public function testLowAuthorization(): void
 	{
-		$this->expectException(LowAuthorization::class);
+		$this->expectException(LowAuthorizationException::class);
 		$this->expectExceptionCode(422);
 		self::create(new HttpClient(new Response(422, [], 'foo')))->get(Factory::Token, 'foo');
 	}
@@ -70,7 +70,7 @@ final class FioClientTest extends TestCase
 		try {
 			self::create($client)->get(Factory::Token, 'foo');
 			self::fail('Exception is expected.');
-		} catch (ServiceUnavailable $e) {
+		} catch (ServiceUnavailableException $e) {
 			self::assertStringNotContainsString(Factory::Token, (string) $e);
 			self::assertNull($e->getPrevious());
 		}
@@ -83,7 +83,7 @@ final class FioClientTest extends TestCase
 		try {
 			self::create($client)->get(Factory::Token, 'foo');
 			self::fail('Exception is expected.');
-		} catch (QueueLimit $e) {
+		} catch (QueueLimitException $e) {
 			self::assertStringContainsString('409 to 3 requests', $e->getMessage());
 			self::assertCount(3, $client->requests);
 		}
@@ -105,7 +105,7 @@ final class FioClientTest extends TestCase
 		try {
 			self::create($client)->post(Factory::Token, 'import/', self::Params, '<foo/>');
 			self::fail('Exception is expected.');
-		} catch (ServiceUnavailable $e) {
+		} catch (ServiceUnavailableException $e) {
 			self::assertSame(500, $e->getCode());
 			self::assertCount(1, $client->requests);
 		}
@@ -120,7 +120,7 @@ final class FioClientTest extends TestCase
 
 	public function testPostRefusedWithoutXml(): void
 	{
-		$this->expectExceptionObject(ServiceUnavailable::forClientError('413 Request Entity Too Large', 413));
+		$this->expectExceptionObject(ServiceUnavailableException::forClientError('413 Request Entity Too Large', 413));
 		self::create(new HttpClient(new Response(413, [], '', '1.1', 'Request Entity Too Large')))->post(Factory::Token, 'import/', self::Params, '<foo/>');
 	}
 

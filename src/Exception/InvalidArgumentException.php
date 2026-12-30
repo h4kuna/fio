@@ -1,8 +1,8 @@
 <?php declare(strict_types = 1);
 
-namespace h4kuna\Fio\Exceptions;
+namespace h4kuna\Fio\Exception;
 
-use InvalidArgumentException;
+use InvalidArgumentException as PhpInvalidArgumentException;
 use Throwable;
 use function implode;
 use function in_array;
@@ -11,7 +11,7 @@ use function mb_strlen;
 use function sprintf;
 use function strlen;
 
-final class InvalidArgument extends InvalidArgumentException
+final class InvalidArgumentException extends PhpInvalidArgumentException
 {
 
 	public static function forDate(Throwable $previous): self
@@ -55,7 +55,7 @@ final class InvalidArgument extends InvalidArgumentException
 	): string|int
 	{
 		if (!in_array($value, $list, true)) {
-			throw new InvalidArgument(sprintf('Value "%s" is not contained in list: [%s].', $value, implode(', ', $list)));
+			throw new InvalidArgumentException(sprintf('Value "%s" is not contained in list: [%s].', $value, implode(', ', $list)));
 		}
 
 		return $value;

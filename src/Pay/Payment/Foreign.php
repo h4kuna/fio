@@ -3,7 +3,7 @@
 namespace h4kuna\Fio\Pay\Payment;
 
 use h4kuna\Fio\Account\FioAccount;
-use h4kuna\Fio\Exceptions\InvalidArgument;
+use h4kuna\Fio\Exception\InvalidArgumentException;
 use Override;
 use function strlen;
 use function strtoupper;
@@ -47,7 +47,7 @@ abstract class Foreign extends Property
 	#[Override]
 	public function setAccountTo(string $accountTo): static
 	{
-		$this->accountTo = InvalidArgument::check($accountTo, 34);
+		$this->accountTo = InvalidArgumentException::check($accountTo, 34);
 
 		return $this;
 	}
@@ -57,21 +57,21 @@ abstract class Foreign extends Property
 	 */
 	public function setBic(string $bic): static
 	{
-		$this->bic = InvalidArgument::checkLength($bic, 11);
+		$this->bic = InvalidArgumentException::checkLength($bic, 11);
 
 		return $this;
 	}
 
 	public function setStreet(string $street): static
 	{
-		$this->benefStreet = InvalidArgument::check($street, 35);
+		$this->benefStreet = InvalidArgumentException::check($street, 35);
 
 		return $this;
 	}
 
 	public function setCity(string $city): static
 	{
-		$this->benefCity = InvalidArgument::check($city, 35);
+		$this->benefCity = InvalidArgumentException::check($city, 35);
 
 		return $this;
 	}
@@ -80,7 +80,7 @@ abstract class Foreign extends Property
 	{
 		$country = strtoupper($benefCountry);
 		if (strlen($country) !== 2 && $country !== 'TCH') {
-			throw new InvalidArgument('Look at to manual for country code section 6.3.3.');
+			throw new InvalidArgumentException('Look at to manual for country code section 6.3.3.');
 		}
 		$this->benefCountry = $country;
 
@@ -89,35 +89,35 @@ abstract class Foreign extends Property
 
 	public function setName(string $name): static
 	{
-		$this->benefName = InvalidArgument::check($name, 35);
+		$this->benefName = InvalidArgumentException::check($name, 35);
 
 		return $this;
 	}
 
 	public function setRemittanceInfo1(string $info): static
 	{
-		$this->remittanceInfo1 = InvalidArgument::check($info, 35);
+		$this->remittanceInfo1 = InvalidArgumentException::check($info, 35);
 
 		return $this;
 	}
 
 	public function setRemittanceInfo2(string $info): static
 	{
-		$this->remittanceInfo2 = InvalidArgument::check($info, 35);
+		$this->remittanceInfo2 = InvalidArgumentException::check($info, 35);
 
 		return $this;
 	}
 
 	public function setRemittanceInfo3(string $str): static
 	{
-		$this->remittanceInfo3 = InvalidArgument::check($str, 35);
+		$this->remittanceInfo3 = InvalidArgumentException::check($str, 35);
 
 		return $this;
 	}
 
 	public function setPaymentType(int $type): static
 	{
-		$this->paymentType = InvalidArgument::checkIsInList($type, self::TYPES_PAYMENT);
+		$this->paymentType = InvalidArgumentException::checkIsInList($type, self::TYPES_PAYMENT);
 
 		return $this;
 	}

@@ -2,7 +2,7 @@
 
 namespace h4kuna\Fio\Tests\Unit\Utils;
 
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Utils\Fio;
 use PHPUnit\Framework\TestCase;
 use function date_default_timezone_get;
@@ -20,7 +20,7 @@ final class FioTest extends TestCase
 
 	public function testToDateInvalid(): void
 	{
-		$this->expectException(ServiceUnavailable::class);
+		$this->expectException(ServiceUnavailableException::class);
 		Fio::toDate('foo');
 	}
 

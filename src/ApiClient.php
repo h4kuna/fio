@@ -3,10 +3,10 @@
 namespace h4kuna\Fio;
 
 use DateTimeInterface;
-use h4kuna\Fio\Exceptions\InvalidState;
-use h4kuna\Fio\Exceptions\LowAuthorization;
-use h4kuna\Fio\Exceptions\QueueLimit;
-use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use h4kuna\Fio\Exception\InvalidStateException;
+use h4kuna\Fio\Exception\LowAuthorizationException;
+use h4kuna\Fio\Exception\QueueLimitException;
+use h4kuna\Fio\Exception\ServiceUnavailableException;
 use h4kuna\Fio\Http\FioClient;
 use h4kuna\Fio\Pay\Response;
 use h4kuna\Fio\Pay\XMLResponse;
@@ -31,10 +31,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function periods(
 		#[SensitiveParameter]
@@ -47,10 +47,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function byId(
 		#[SensitiveParameter]
@@ -63,10 +63,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function last(
 		#[SensitiveParameter]
@@ -77,10 +77,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function setLastId(
 		#[SensitiveParameter]
@@ -92,10 +92,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function setLastDate(
 		#[SensitiveParameter]
@@ -109,9 +109,9 @@ final readonly class ApiClient
 	/**
 	 * @param string $content filepath or content
 	 *
-	 * @throws InvalidState
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	public function import(
 		#[SensitiveParameter]
@@ -129,10 +129,10 @@ final readonly class ApiClient
 	}
 
 	/**
-	 * @throws InvalidState
-	 * @throws LowAuthorization
-	 * @throws QueueLimit
-	 * @throws ServiceUnavailable
+	 * @throws InvalidStateException
+	 * @throws LowAuthorizationException
+	 * @throws QueueLimitException
+	 * @throws ServiceUnavailableException
 	 */
 	private function transactions(
 		#[SensitiveParameter]

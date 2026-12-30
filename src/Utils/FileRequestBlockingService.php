@@ -6,7 +6,7 @@ use Closure;
 use h4kuna\Dir\Dir;
 use h4kuna\Dir\Exceptions\IOException;
 use h4kuna\Fio\Contracts\RequestBlockingServiceContract;
-use h4kuna\Fio\Exceptions\InvalidState;
+use h4kuna\Fio\Exception\InvalidStateException;
 use Nette\SafeStream\Wrapper;
 use Override;
 use Psr\Http\Message\ResponseInterface;
@@ -63,7 +63,7 @@ final class FileRequestBlockingService implements RequestBlockingServiceContract
 	/**
 	 * @return resource
 	 *
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	private static function createFileResource(string $filePath)
 	{
@@ -72,21 +72,21 @@ final class FileRequestBlockingService implements RequestBlockingServiceContract
 		}
 		$file = fopen(self::safeProtocol($filePath), 'r+');
 		if ($file === false) {
-			throw InvalidState::forLockFile($filePath);
+			throw InvalidStateException::forLockFile($filePath);
 		}
 
 		return $file;
 	}
 
 	/**
-	 * @throws InvalidState
+	 * @throws InvalidStateException
 	 */
 	private function loadFileName(string $token): string
 	{
 		try {
 			return $this->tempDir->filename(hash('sha256', $token));
 		} catch (IOException $e) {
-			throw InvalidState::fromException($e);
+			throw InvalidStateException::fromException($e);
 		}
 	}
 
