@@ -2,7 +2,13 @@
 
 namespace h4kuna\Fio\Pay;
 
+use h4kuna\Fio\Exceptions\ServiceUnavailable;
+use Nette\Utils\Strings;
 use SimpleXMLElement;
+use Throwable;
+use function libxml_clear_errors;
+use function libxml_use_internal_errors;
+use function sprintf;
 
 class XMLResponse implements Response
 {
@@ -10,9 +16,20 @@ class XMLResponse implements Response
 	private SimpleXMLElement $xml;
 
 
+	/**
+	 * @throws ServiceUnavailable
+	 */
 	public function __construct(string $xml)
 	{
-		$this->xml = new SimpleXMLElement($xml);
+		$useErrors = libxml_use_internal_errors(true);
+		try {
+			$this->xml = new SimpleXMLElement($xml);
+		} catch (Throwable $e) {
+			throw new ServiceUnavailable(sprintf('Response is not valid XML: %s', Strings::truncate($xml, 250)), 0, $e);
+		} finally {
+			libxml_clear_errors();
+			libxml_use_internal_errors($useErrors);
+		}
 	}
 
 	public function isOk(): bool

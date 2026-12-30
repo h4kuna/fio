@@ -2,6 +2,7 @@
 
 namespace h4kuna\Fio\Tests\Unit\Pay;
 
+use h4kuna\Fio\Exceptions\ServiceUnavailable;
 use h4kuna\Fio\Pay\XMLResponse;
 use h4kuna\Fio\Tests\Fixtures\TestCase;
 use Tester\Assert;
@@ -25,6 +26,16 @@ class XMLResponseTest extends TestCase
 		$xmlResponse = new XMLResponse($xml);
 		Assert::true($xmlResponse->isOk());
 		Assert::equal('1247458', $xmlResponse->getIdInstruction());
+	}
+
+	public function testInvalidXml(): void
+	{
+		Assert::exception(
+			static fn () => new XMLResponse('<!DOCTYPE html><html><br></html>'),
+			ServiceUnavailable::class,
+			'Response is not valid XML: <!DOCTYPE html><html><br></html>',
+		);
+		Assert::exception(static fn () => new XMLResponse(''), ServiceUnavailable::class);
 	}
 
 	public function testErrorResponse(): void
